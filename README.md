@@ -19,6 +19,25 @@ python -m src.app                                            # 4. chat in the te
 
 Set `UNIDESK_TODAY=2026-12-01` to fix "today" for reproducible calendar answers.
 
+## Notebook
+
+**[`notebooks/01_first_review.ipynb`](notebooks/01_first_review.ipynb)**: project first review (Day 01 milestone:
+*environment and model running; prompts, chains and tools working in isolation*). It is saved **with all outputs**,
+so it can be read directly on GitHub without running anything.
+
+| Section | Requirement | What it shows |
+|---|---|---|
+| 0 | Environment | Ollama models, inference parameters per node, model smoke test, Chroma with 703 chunks |
+| 1 | R1 Prompt templates | the 11 `ChatPromptTemplate`s and one rendered with its variables |
+| 2 | R2 Few-shot / CoT (+ R9) | few-shot router (9 examples) on one question per route; CoT router with its steps; Pydantic output |
+| 3 | R3 Sequential chains | condense chain (follow-up → standalone question) and RAG answer chain with sources |
+| 4 | R8 Tool use | `search_calendar` called directly, then chosen by the model with `bind_tools` |
+| 5 | R4 Parallel chain | decomposer → `RunnableParallel` (regulations + calendar) → synthesizer |
+
+To run it again (about 6 min on CPU): open it in VS Code or Jupyter from the `notebooks/` folder with the project's
+Python environment, with Ollama running and the vector store built (`python -m src.ingest`). It does not run on
+Google Colab as is, because the models are served by a local Ollama instance.
+
 ## Architecture
 
 ```

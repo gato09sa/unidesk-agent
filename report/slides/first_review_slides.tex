@@ -1,0 +1,385 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{pgfplots}
+\usepackage{amssymb}
+\pgfplotsset{compat=1.17}
+
+% ---------------------------------------------------------------- look (same family as the crypto deck)
+\usetheme{Madrid}
+\useoutertheme[subsection=false]{miniframes}
+\definecolor{ydred}{RGB}{165,28,48}
+\definecolor{ydgray}{RGB}{90,90,90}
+\setbeamercolor{structure}{fg=ydred}
+\setbeamercolor{palette primary}{bg=ydred,fg=white}
+\setbeamercolor{palette secondary}{bg=ydred!80!black,fg=white}
+\setbeamercolor{palette tertiary}{bg=ydred!65!black,fg=white}
+\setbeamercolor{palette quaternary}{bg=ydgray!20,fg=black}
+\setbeamercolor{frametitle}{bg=ydred,fg=white}
+\setbeamercolor{title}{bg=ydred,fg=white}
+\setbeamercolor{section in head/foot}{bg=ydgray!12,fg=ydgray}
+\setbeamercolor{block title}{bg=ydred!85,fg=white}
+\setbeamercolor{block body}{bg=ydred!5}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{frametitle}{\nointerlineskip\begin{beamercolorbox}[wd=\paperwidth,ht=3ex,dp=1.2ex,leftskip=.8em]{frametitle}\usebeamerfont{frametitle}\insertframetitle\end{beamercolorbox}}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{%
+  \begin{beamercolorbox}[wd=.3\paperwidth,ht=2.4ex,dp=1ex,center]{palette tertiary}\insertshortauthor\end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.5\paperwidth,ht=2.4ex,dp=1ex,center]{palette secondary}\insertshorttitle\end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.2\paperwidth,ht=2.4ex,dp=1ex,right,rightskip=1em]{palette tertiary}\insertframenumber{} / \inserttotalframenumber\end{beamercolorbox}}}
+
+\newcommand{\bignum}[2]{{\color{ydred}\fontsize{30}{32}\selectfont\bfseries #1}\\[2pt]{\small #2}}
+\newcommand{\muted}[1]{{\color{ydgray}#1}}
+
+\title[UniDesk · first review]{UniDesk: a Local Help Desk Agent for Yachay Tech}
+\subtitle{Project first review: how we built it, what we ran and what we measured}
+\author[Reinoso \& Chavez]{Jos\'e Reinoso \qquad Aldrin Chavez}
+\institute{School of Mathematical and Computational Sciences\\Yachay Tech University}
+\date{AI Agents $\cdot$ December 2026}
+
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+\end{frame}
+
+% ================================================================= INTRODUCTION
+\section{Introduction}
+
+\begin{frame}{The problem and our goal}
+\begin{columns}[T]
+\begin{column}{.58\textwidth}
+\textbf{Every semester, the same questions:}
+\begin{itemize}
+\item When are the final exams? How many days are left?
+\item What happens if I fail a course a third time?
+\item What average do I need for the excellence scholarship?
+\end{itemize}
+\vspace{2mm}
+\textbf{The answers are spread over} 7 official PDFs and 3 calendars, mostly in Spanish.\\[2mm]
+\textbf{Goal:} an agent that answers with the source, uses a tool for dates, and says ``I don't know'' and sends the student to the office when it is not sure.\\[2mm]
+\textbf{Constraint:} open models only, on a laptop (16 GB RAM, no GPU).
+\end{column}
+\begin{column}{.38\textwidth}
+\centering
+\bignum{211}{pages of regulations}\\[5mm]
+\bignum{58}{calendar events in 2026}\\[5mm]
+\bignum{4}{routes: calendar, regulations,\\ multi-part, out of scope}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= APPROACH
+\section{Approach}
+
+\begin{frame}{How we built it: five steps}
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  stp/.style={draw=ydred, rounded corners=3pt, fill=ydred!8, minimum width=2.45cm, minimum height=2.9cm, align=center, text width=2.3cm, inner sep=3pt},
+  arr/.style={-{Stealth[length=2mm]}, thick, ydred}
+]
+\node[stp] (a) at (0,0) {\textbf{1. Data}\\[2pt] 7 PDFs from yachaytech.edu.ec + CES regulation\\[2pt] calendar $\to$ CSV by hand};
+\node[stp] (b) at (2.85,0) {\textbf{2. Ingest}\\[2pt] PyPDF $\to$ chunks 1000/150 $\to$ EmbeddingGemma $\to$ Chroma\\[2pt] \textbf{703 chunks}};
+\node[stp] (c) at (5.7,0) {\textbf{3. Components}\\[2pt] prompts, chains, router, tool, parallel chain\\[2pt] tested alone in the notebook};
+\node[stp] (d) at (8.55,0) {\textbf{4. Graph}\\[2pt] LangGraph: state, 10 nodes, router edge, retry loop, memory};
+\node[stp] (e) at (11.4,0) {\textbf{5. Evaluate}\\[2pt] 25 test cases\\ E1, E2, E3\\[2pt] find failures, fix, run again};
+\draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d); \draw[arr] (d) -- (e);
+\draw[arr, dashed] (e.south) -- ++(0,-0.45) -| node[pos=0.25, below, font=\scriptsize, text=ydgray] {failures found $\to$ back to the components and the data} (c.south);
+\end{tikzpicture}
+
+\vspace{4mm}
+\muted{\small Today's milestone (Day 01) is step 3; steps 4 and 5 are already running.}
+\end{frame}
+
+\begin{frame}{Environment and stack}
+\begin{columns}[T]
+\begin{column}{.48\textwidth}
+\textbf{Hardware}
+\begin{itemize}
+\item Laptop, Intel CPU, 16 GB RAM, no GPU
+\end{itemize}
+\textbf{Models (Ollama, open weights)}
+\begin{itemize}
+\item \textbf{Qwen2.5 3B} (Q4\_K\_M, 1.9 GB): router + answers
+\item \textbf{Gemma 3 1B} (806 MB): only to compare in E2
+\item \textbf{EmbeddingGemma} (308M): embeddings
+\end{itemize}
+\textbf{Libraries}
+\begin{itemize}
+\item LangChain 1.5, LangGraph 1.2, Chroma, Streamlit
+\end{itemize}
+\end{column}
+\begin{column}{.48\textwidth}
+\textbf{Parameters per node} (\texttt{src/config.py})\\[1mm]
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Preset & T / top-p / top-k & Nodes \\
+\midrule
+Deterministic & 0.1 / 0.9 / 20 & router, grader,\\ & & condense, tools \\
+Balanced & 0.6 / 0.9 / 40 & rewriter, answer \\
+Creative & 1.0 / 0.95 / 100 & only in E1 \\
+\bottomrule
+\end{tabular}\\[2mm]
+\muted{\footnotesize Instructor feedback: Gemma 3 1B may fall short as router $\to$ we route with Qwen 3B and test the 1B model in E2.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Architecture we are building}
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize, x=1.6cm, y=1.15cm,
+  box/.style={draw, rounded corners=2pt, minimum height=5mm, inner sep=2pt, align=center},
+  llm/.style={box, fill=ydred!15},
+  fixed/.style={box, fill=gray!12},
+  term/.style={double, double distance=0.6pt},
+  arr/.style={-{Stealth[length=1.5mm]}, thin},
+  lbl/.style={font=\scriptsize, text=ydgray}
+]
+\node[fixed] (start) at (0.3,0) {START};
+\node[llm] (ctx) at (2.0,0) {contextualize};
+\node[llm] (router) at (4.4,0) {router\\[-2pt]\tiny few-shot $\to$ JSON};
+\node[fixed] (ret) at (1.8,-1.45) {retrieve};
+\node[box, fill=ydred!5] (chk) at (1.8,-2.4) {check\_retrieval\\[-2pt]\tiny sim. or LLM grader};
+\node[llm, term] (gen) at (1.8,-3.4) {generate};
+\node[llm] (rw) at (0.1,-1.45) {rewrite\\[-2pt]query};
+\node[llm, term] (cal) at (3.95,-1.45) {calendar\_tool\\[-2pt]\tiny search\_calendar()};
+\node[llm, term] (mp) at (5.85,-1.45) {multi\_part\\[-2pt]\tiny RunnableParallel};
+\node[fixed, term] (oos) at (7.6,-1.45) {out\_of\_scope};
+\node[fixed, term] (ho) at (3.95,-3.4) {handoff};
+\draw[arr] (start) -- (ctx);
+\draw[arr] (ctx) -- (router);
+\draw[thin] (router.south) -- (4.4,-0.7);
+\draw[thin] (1.8,-0.7) -- (7.6,-0.7);
+\draw[arr] (1.8,-0.7) -- node[lbl, left, pos=0.4] {regulations} (ret.north);
+\draw[arr] (3.95,-0.7) -- node[lbl, right, pos=0.4] {calendar} (cal.north);
+\draw[arr] (5.85,-0.7) -- node[lbl, right, pos=0.4] {multi\_part} (mp.north);
+\draw[arr] (7.6,-0.7) -- node[lbl, left, pos=0.4] {oos} (oos.north);
+\draw[arr] (ret) -- (chk);
+\draw[arr] (chk) -- node[lbl, right] {ok} (gen);
+\draw[arr] (chk.west) -| node[lbl, right, pos=0.75, align=left] {low,\\[-2pt]0 retries} (rw.south);
+\draw[arr] (rw.east) -- node[lbl, above] {loop} (ret.west);
+\draw[arr] (chk.east) -| node[lbl, above, pos=0.3] {low, 1 retry} ([xshift=-3mm]ho.north);
+\draw[arr, dashed] (cal.south) -- node[lbl, right, pos=0.55] {no results} (ho.north);
+\end{tikzpicture}
+
+\vspace{1mm}
+\muted{\footnotesize Loop requested in the proposal feedback: if retrieval is weak, rewrite the query and search once more before the handoff.}
+\end{frame}
+
+% ================================================================= EXECUTION
+\section{Execution}
+
+\begin{frame}{Day 01: components working alone (notebook)}
+\small
+\begin{tabular}{@{}lp{5.1cm}p{5.6cm}@{}}
+\toprule
+Req. & What we ran & What we got \\
+\midrule
+Env. & \texttt{ollama list}, test call, open Chroma & model answers in 4 s; 703 chunks \\
+R1 & list and render the templates & 11 \texttt{ChatPromptTemplate}s (system role, variables, format) \\
+R2 & few-shot router, 1 question per route; CoT router & \textbf{4/4 routes right}; CoT writes its steps $\to$ \emph{multi\_part} \\
+R3 & condense chain; RAG chain & ``¿y los de recuperación?'' $\to$ full question; ``regular student = 60\,\%'' (CES p.~21) \\
+R8 & \texttt{search\_calendar} alone, then with \texttt{bind\_tools} & model picks the arguments $\to$ ``2 days left until the last day of classes'' \\
+R4 & decomposer $\to$ \texttt{RunnableParallel} $\to$ synthesizer & both parts answered in one reply (132 s) \\
+\bottomrule
+\end{tabular}
+
+\vspace{2mm}
+\muted{\footnotesize Evidence: \texttt{notebooks/01\_first\_review.ipynb}, saved with all outputs.}
+\end{frame}
+
+\begin{frame}[fragile]{What we executed}
+\begin{columns}[T]
+\begin{column}{.5\textwidth}
+\textbf{Commands}\\[1mm]
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Command & Time (CPU) \\
+\midrule
+\texttt{python -m src.ingest} & $\approx$ 6 min \\
+notebook \texttt{01\_first\_review} & $\approx$ 6 min \\
+\texttt{run\_eval agent} (E3) & $\approx$ 21 min \\
+\texttt{run\_eval baseline} (E3) & $\approx$ 15 min \\
+\texttt{run\_eval e1} (3 presets $\times$ 3) & $\approx$ 10 min \\
+\texttt{run\_eval e2} (2 models $\times$ 3) & $\approx$ 14 min \\
+\bottomrule
+\end{tabular}\\[2mm]
+\normalsize
+Every run saves JSON + a table in \texttt{eval/results/}.
+\end{column}
+\begin{column}{.46\textwidth}
+\textbf{Test set} (\texttt{eval/test\_cases.json})
+\begin{itemize}
+\item \textbf{25 cases}: 7 calendar, 11 regulations, 3 multi-part, 4 out of scope
+\item 15 in Spanish, 10 in English
+\item \textbf{2 conversations} to test memory
+\item Each case: expected route + keywords from the article (e.g. ``60'' for regular student, Art.~76)
+\item ``Today'' fixed to 2026-12-01 $\to$ same day counts in every run
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= METRICS
+\section{Metrics}
+
+\begin{frame}{Metrics we take and how we measure them}
+\small
+\begin{tabular}{@{}p{2.9cm}p{6.1cm}p{3.4cm}@{}}
+\toprule
+Metric & Definition & How \\
+\midrule
+Route accuracy & share of cases sent to the expected route & router output vs. test case \\
+Consistency & share of cases with the same route in the 3 runs (E1) & 3 repeated runs \\
+Invalid JSON & outputs that fail the Pydantic schema & exception counter \\
+Success rate & right route \textbf{and} answer has the keywords; a handoff never passes; out of scope must be refused & \texttt{score()} in \texttt{run\_eval.py} \\
+LLM calls & model calls per question & LangChain callback \\
+Latency & seconds per question, end to end & wall clock \\
+Similarity & best cosine score of the retrieved chunks & shown in the trace \\
+\bottomrule
+\end{tabular}
+
+\vspace{2mm}
+\centering\muted{\footnotesize E1 $\to$ accuracy + consistency \quad E2 $\to$ accuracy + latency \quad E3 $\to$ success + LLM calls + latency}
+\end{frame}
+
+% ================================================================= RESULTS
+\section{Results}
+
+\begin{frame}{First results: E1 and E2 (router)}
+\begin{columns}[c]
+\begin{column}{.47\textwidth}
+\textbf{E1: parameters} (few-shot, Qwen 3B, 3 runs)\\[1mm]
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Preset & Acc. & Consistent & JSON err. \\
+\midrule
+\textbf{Deterministic} & \textbf{96\,\%} & \textbf{100\,\%} & 0 \\
+Balanced & 95\,\% & 96\,\% & 0 \\
+Creative & 93\,\% & 96\,\% & 0 \\
+\bottomrule
+\end{tabular}\\[2mm]
+\normalsize
+Only T = 0.1 gives the same route in the 3 runs for every case, at the same latency (2.8 s).
+\end{column}
+\begin{column}{.5\textwidth}
+\textbf{E2: prompting and model size}\\
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, width=\textwidth, height=4.4cm,
+  bar width=10pt, ymin=0, ymax=108, ytick={0,25,50,75,100},
+  symbolic x coords={Zero-shot,Few-shot,CoT},
+  xtick=data, ylabel={Accuracy (\%)},
+  ylabel style={font=\scriptsize}, tick label style={font=\scriptsize},
+  nodes near coords, nodes near coords style={font=\scriptsize},
+  legend style={font=\scriptsize, at={(0.5,-0.2)}, anchor=north, legend columns=2, draw=none},
+  enlarge x limits=0.25, ymajorgrids, grid style={gray!20}
+]
+\addplot[fill=ydred, draw=ydred] coordinates {(Zero-shot,88) (Few-shot,96) (CoT,92)};
+\addplot[fill=gray!55, draw=gray] coordinates {(Zero-shot,68) (Few-shot,64) (CoT,60)};
+\legend{Qwen2.5 3B, Gemma 3 1B}
+\end{axis}
+\end{tikzpicture}\\
+\footnotesize Few-shot wins; CoT is 2$\times$ slower. Gemma 1B $\leq$ 68\,\%: too weak as router.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{First results: E3 (graph agent vs. simple chain)}
+\begin{columns}[c]
+\begin{column}{.62\textwidth}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Agent} & \multicolumn{2}{c}{Simple chain} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Route ($n$) & Success & Calls & Success & Calls \\
+\midrule
+Calendar (7) & \textbf{100\,\%} & 3.0 & 0\,\% & 1 \\
+Regulations (11) & 82\,\% & 2.5 & \textbf{91\,\%} & 1 \\
+Multi-part (3) & \textbf{67\,\%} & 4.7 & 0\,\% & 1 \\
+Out of scope (4) & \textbf{100\,\%} & 1.0 & 50\,\% & 1 \\
+\midrule
+\textbf{All (25)} & \textbf{88\,\%} & 2.7 & 48\,\% & 1 \\
+Mean latency & \multicolumn{2}{c}{43\,s} & \multicolumn{2}{c}{35\,s} \\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{.34\textwidth}
+\centering
+\bignum{88\%}{agent}\\[1mm]{\color{ydgray}\fontsize{20}{22}\selectfont\bfseries 48\%}\\{\small simple chain}\\[3mm]
+\begin{itemize}\small
+\item The loop saved 3 cases (R01, R02, R07)
+\item Memory: 2/2 conversations
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{What failed and what we changed}
+\small
+\begin{tabular}{@{}p{3.3cm}p{4.4cm}p{5.2cm}@{}}
+\toprule
+Failure (trace in \texttt{eval/FAILURES.md}) & Cause & Fix \\
+\midrule
+Memory rewrote new questions & condense step ran on every turn & only for short follow-ups + 3 examples \\
+Free-tuition question handed off & fee regulation is postgraduate only & added the CES regulation \\
+Grader rejected good excerpts & 3B judge too strict & hybrid check: similarity + grader \\
+Wrong language; invented rector & implicit language rule & \texttt{\{language\}} variable; fixed refusal \\
+Evaluator too generous & out of scope always passed & require a refusal; rescored both \\
+\bottomrule
+\end{tabular}
+
+\vspace{3mm}
+\centering
+\bignum{70\% $\to$ 89\%}{success on the same test set after the fixes; latency 64\,s $\to$ 47\,s}
+\end{frame}
+
+% ================================================================= NEXT STEPS
+\section{Next steps}
+
+\begin{frame}{Status and next steps}
+\begin{columns}[T]
+\begin{column}{.48\textwidth}
+\textbf{Done}
+\begin{itemize}
+\item[\color{ydred}$\checkmark$] Environment and models running
+\item[\color{ydred}$\checkmark$] R1--R4, R8 working alone (notebook)
+\item[\color{ydred}$\checkmark$] LangGraph agent end to end, with loop and memory
+\item[\color{ydred}$\checkmark$] Test set + E1, E2, E3
+\item[\color{ydred}$\checkmark$] Streamlit interface
+\end{itemize}
+\end{column}
+\begin{column}{.48\textwidth}
+\textbf{Next}
+\begin{itemize}
+\item Check the calendar CSV against the official PDFs
+\item Fix M03 (two-part question routed as one)
+\item Avoid postgraduate excerpts in undergraduate answers
+\item Paper, demo video and oral defense
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+\centering
+\vspace{14mm}
+{\color{ydred}\Huge\bfseries Notebook}\\[5mm]
+{\large \texttt{notebooks/01\_first\_review.ipynb}}\\[10mm]
+{\Large Thank you \quad $\cdot$ \quad Questions?}\\[3mm]
+\muted{Jos\'e Reinoso \quad Aldrin Chavez}
+\end{frame}
+
+\end{document}

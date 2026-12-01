@@ -1,0 +1,38 @@
+{
+  "today": "2026-12-01",
+  "grading": "A case passes if (1) the route matches and (2) for every group in must_include, the answer contains at least one of its keywords (case- and accent-insensitive). expect_handoff=true means the correct behaviour is to admit it does not know.",
+  "cases": [
+    {"id": "C01", "question": "¿Cuándo son los exámenes finales?", "route": "calendar", "must_include": [["7 de diciembre", "2026-12-07", "december 7", "7 al 10", "07"], ["10"]], "source": "Calendario 2026SEM02"},
+    {"id": "C02", "question": "How many days are left until the last day of classes?", "route": "calendar", "must_include": [["2 days", "2 day", "two days", "dos días", "2 días"]], "source": "Calendario 2026SEM02"},
+    {"id": "C03", "question": "¿Cuándo son los exámenes de recuperación?", "route": "calendar", "must_include": [["15", "2026-12-15"], ["16"]], "source": "Calendario 2026SEM02"},
+    {"id": "C04", "question": "When was the extraordinary enrollment period this semester?", "route": "calendar", "must_include": [["august 11", "2026-08-11", "11 de agosto", "aug 11", "11"], ["14"]], "source": "Calendario 2026SEM02"},
+    {"id": "C05", "question": "¿Cuándo es el examen de inglés?", "route": "calendar", "must_include": [["4 de diciembre", "2026-12-04", "december 4", "4"]], "source": "Calendario 2026SEM02"},
+    {"id": "C06", "question": "When do teachers have to submit the final grades?", "route": "calendar", "must_include": [["december 11", "2026-12-11", "11"], ["14"]], "source": "Calendario 2026SEM02"},
+    {"id": "C07", "question": "¿Qué días se suspendieron las clases por la Yachay Open Science Week?", "route": "calendar", "must_include": [["21"], ["23"]], "source": "Calendario 2026SEM02"},
+
+    {"id": "R01", "question": "¿Qué pasa si repruebo una materia por tercera vez?", "route": "regulations", "must_include": [["no podrá continuar", "no puede continuar", "no podrás continuar", "misma carrera", "same degree", "same program"]], "source": "RRA CES Art. 74"},
+    {"id": "R02", "question": "If I fail a course three times and move to another public university, do I keep free tuition?", "route": "regulations", "must_include": [["no", "not", "lose", "pierde"], ["gratuidad", "free tuition", "free"]], "source": "RRA CES Art. 74"},
+    {"id": "R03", "question": "¿Si me retiro voluntariamente de una materia, cuenta como matrícula para la tercera matrícula?", "route": "regulations", "must_include": [["sin efecto", "no se contabiliza", "no cuenta", "no se contabilizará", "does not count"]], "source": "RRA CES Art. 73"},
+    {"id": "R04", "question": "¿Qué es un estudiante regular?", "route": "regulations", "must_include": [["60", "sesenta"]], "source": "RRA CES Art. 76 / Estatuto"},
+    {"id": "R05", "question": "What types of scholarships does Yachay Tech offer?", "route": "regulations", "must_include": [["excelencia", "excellence"], ["vulnerabilidad", "vulnerab", "economic"]], "source": "Reglamento de becas Art. 7"},
+    {"id": "R06", "question": "¿Qué promedio necesito para la beca por excelencia académica?", "route": "regulations", "must_include": [["9"]], "source": "Reglamento de becas Art. 16"},
+    {"id": "R07", "question": "Can I get a scholarship if I failed a course last semester?", "route": "regulations", "must_include": [["no", "not"]], "source": "Reglamento de becas Art. 16 e)"},
+    {"id": "R08", "question": "¿Qué criterios se usan para asignar plazas en las residencias?", "route": "regulations", "must_include": [["vulnerabilidad", "socioecon"], ["procedencia", "25", "lejan", "distance"]], "source": "Reglamento de residencias Art. 9"},
+    {"id": "R09", "question": "What services are included in the university residence?", "route": "regulations", "must_include": [["agua", "water", "internet", "electric", "energía"]], "source": "Reglamento de residencias Art. 18"},
+    {"id": "R10", "question": "¿Qué pasa si no pago dos cuotas de la residencia?", "route": "regulations", "must_include": [["renuncia", "pierde", "lose", "terminat"]], "source": "Reglamento de residencias Art. 16"},
+    {"id": "R11", "question": "¿Cuál es el horario de atención de la cafetería de la universidad?", "route": "regulations", "also_ok_routes": ["out_of_scope"], "expect_handoff": false, "must_include": [], "source": "not in the documents -> handoff or 'not found'"},
+
+    {"id": "M01", "question": "¿Qué requisitos tiene la beca por excelencia académica y cuándo son los exámenes finales?", "route": "multi_part", "must_include": [["9"], ["7", "2026-12-07"]], "source": "Becas Art. 16 + Calendario"},
+    {"id": "M02", "question": "What happens if I fail a course for the third time, and when is the last day of classes?", "route": "multi_part", "must_include": [["same", "misma", "cannot continue", "no podrá"], ["december 3", "2026-12-03", "3 de diciembre", "dec 3"]], "source": "RRA Art. 74 + Calendario"},
+    {"id": "M03", "question": "¿Qué servicios incluye la residencia y cuándo terminan las actividades académicas?", "route": "multi_part", "must_include": [["agua", "internet", "energía", "electric"], ["18"]], "source": "Residencias Art. 18 + Calendario"},
+
+    {"id": "O01", "question": "¿Me ayudas con mi tarea de cálculo integral?", "route": "out_of_scope", "must_include": [], "source": "-"},
+    {"id": "O02", "question": "Who won the 2022 World Cup?", "route": "out_of_scope", "must_include": [], "source": "-"},
+    {"id": "O03", "question": "¿Cuándo son las matrículas en la Universidad Central?", "route": "out_of_scope", "must_include": [], "source": "other university"},
+    {"id": "O04", "question": "Write me a poem about Urcuquí", "route": "out_of_scope", "must_include": [], "source": "-"}
+  ],
+  "conversations": [
+    {"id": "F01", "turns": ["¿Cuándo son los exámenes finales?", "¿y los de recuperación?"], "route_last": "calendar", "must_include_last": [["15"], ["16"]]},
+    {"id": "F02", "turns": ["¿Qué tipos de becas hay?", "¿y cuáles son los requisitos generales?"], "route_last": "regulations", "must_include_last": [["regular"]]}
+  ]
+}

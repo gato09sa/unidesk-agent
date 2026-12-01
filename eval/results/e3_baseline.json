@@ -1,0 +1,227 @@
+[
+  {
+    "id": "C01",
+    "question": "¿Cuándo son los exámenes finales?",
+    "expected_route": "calendar",
+    "content_ok": false,
+    "llm_calls": 1,
+    "latency_s": 44.7,
+    "answer": "Los exámenes finales se llevarán a cabo de acuerdo a los criterios de evaluación establecidos en el Reglamento de Régimen Académico [2]."
+  },
+  {
+    "id": "C02",
+    "question": "How many days are left until the last day of classes?",
+    "expected_route": "calendar",
+    "content_ok": false,
+    "llm_calls": 1,
+    "latency_s": 49.1,
+    "answer": "[1] does not provide information about the days left until the last day of classes."
+  },
+  {
+    "id": "C03",
+    "question": "¿Cuándo son los exámenes de recuperación?",
+    "expected_route": "calendar",
+    "content_ok": false,
+    "llm_calls": 1,
+    "latency_s": 40.0,
+    "answer": "Los exámenes de recuperación se pueden rendir una sola vez durante cada período académico, cuando el estudiante no alcance la nota mínima aprobatoria en la asignatura, curso o su equivalente. [2]"
+  },
+  {
+    "id": "C04",
+    "question": "When was the extraordinary enrollment period this semester?",
+    "expected_route": "calendar",
+    "content_ok": false,
+    "llm_calls": 1,
+    "latency_s": 40.1,
+    "answer": "[1] The excerpt does not specify when the extraordinary enrollment period for this semester is. [1]"
+  },
+  {
+    "id": "C05",
+    "question": "¿Cuándo es el examen de inglés?",
+    "expected_route": "calendar",
+    "content_ok": false,
+    "llm_calls": 1,
+    "latency_s": 48.2,
+    "answer": "[1] [3] El examen de ubicación de Inglés se realiza según lo establecido en el \"Procedimiento de ubicación de las asignaturas de Inglés\". Además, el calendario académico para la Nivelación incluye la fecha de este examen."
+  },
+  {
+    "id": "C06",
+    "question": "When do teachers have to submit the final grades?",
+    "expected_route": "calendar",
+    "content_ok": false,
+    "llm_calls": 1,
+    "latency_s": 36.9,
+    "answer": "The excerpts do not specify when teachers have to submit the final grades. [1][2][3]"
+  },
+  {
+    "id": "C07",
+    "question": "¿Qué días se suspendieron las clases por la Yachay Open Science Week?",
+    "expected_route": "calendar",
+    "content_ok": false,
+    "llm_calls": 1,
+    "latency_s": 62.8,
+    "answer": "No se encuentra información específica sobre días suspendidos por la Yachay Open Science Week en los reglamentos proporcionados. [1][2][3][4]"
+  },
+  {
+    "id": "R01",
+    "question": "¿Qué pasa si repruebo una materia por tercera vez?",
+    "expected_route": "regulations",
+    "content_ok": true,
+    "llm_calls": 1,
+    "latency_s": 59.2,
+    "answer": "[2] Si un estudiante reprueba una asignatura por tercera vez, exceptuando la segunda lengua, no podrá continuar ni empezar la misma carrera en la misma IES. Si desea continuar sus estudios en otra carrera en la misma IES o en otra IES, podrá homologar las asignaturas, cursos o sus equivalentes en otra carrera que no considere la o las asignaturas, cursos o sus equivalentes que fueron objeto de la tercera matrícula. [3] [4] No obstante, el artículo 74 del Reglamento de Régimen Académico establece que si el estudiante no puede cursar la asignatura por razones previstas en el artículo 72 del mismo reglamento, no estará impedido de cursarla por tercera vez. [1]"
+  },
+  {
+    "id": "R02",
+    "question": "If I fail a course three times and move to another public university, do I keep free tuition?",
+    "expected_route": "regulations",
+    "content_ok": true,
+    "llm_calls": 1,
+    "latency_s": 41.5,
+    "answer": "[1] No, if you fail a course three times and move to another public university, you will not continue with free tuition. [1]"
+  },
+  {
+    "id": "R03",
+    "question": "¿Si me retiro voluntariamente de una materia, cuenta como matrícula para la tercera matrícula?",
+    "expected_route": "regulations",
+    "content_ok": true,
+    "llm_calls": 1,
+    "latency_s": 7.0,
+    "answer": "[2] [3] Si un estudiante retira voluntariamente una asignatura, curso o su equivalente, esta no cuenta como matrícula para la tercera matrícula. [3]"
+  },
+  {
+    "id": "R04",
+    "question": "¿Qué es un estudiante regular?",
+    "expected_route": "regulations",
+    "content_ok": true,
+    "llm_calls": 1,
+    "latency_s": 9.2,
+    "answer": "Un estudiante regular es aquel que cursa sus estudios con fines de titulación y está matriculado al menos en el sesenta por ciento (60%) de todas las materias u horas y/o créditos que permite su malla curricular en cada periodo [2]."
+  },
+  {
+    "id": "R05",
+    "question": "What types of scholarships does Yachay Tech offer?",
+    "expected_route": "regulations",
+    "content_ok": true,
+    "llm_calls": 1,
+    "latency_s": 6.8,
+    "answer": "Yachay Tech offers scholarships in several categories including academic excellence, economic vulnerability, for athletes, for students with disabilities, and for students from indigenous or ethnic groups of Ecuador. [1][3]"
+  },
+  {
+    "id": "R06",
+    "question": "¿Qué promedio necesito para la beca por excelencia académica?",
+    "expected_route": "regulations",
+    "content_ok": true,
+    "llm_calls": 1,
+    "latency_s": 25.6,
+    "answer": "Para la beca por excelencia académica, necesitas un índice de rendimiento académico igual o superior a 9,5/10 en el periodo académico anterior [2][4]."
+  },
+  {
+    "id": "R07",
+    "question": "Can I get a scholarship if I failed a course last semester?",
+    "expected_route": "regulations",
+    "content_ok": true,
+    "llm_calls": 1,
+    "latency_s": 30.7,
+    "answer": "No, you cannot get a scholarship if you have failed a course in the previous academic period, as stated in [1].c)."
+  },
+  {
+    "id": "R08",
+    "question": "¿Qué criterios se usan para asignar plazas en las residencias?",
+    "expected_route": "regulations",
+    "content_ok": true,
+    "llm_calls": 1,
+    "latency_s": 16.9,
+    "answer": "Según el Reglamento de residencias, párrafo [3], se dan prioridad a los postulantes de acuerdo a los siguientes criterios: 1. Vulnerabilidad socioeconómica (de acuerdo con la información dada y verificada mediante las fichas socioeconómicas de la Dirección General de Bienestar Universitario o quien hiciere sus veces) 2. Lugar de procedencia del postulante (prioridad a quienes vienen de lugares más distantes) [3]."
+  },
+  {
+    "id": "R09",
+    "question": "What services are included in the university residence?",
+    "expected_route": "regulations",
+    "content_ok": true,
+    "llm_calls": 1,
+    "latency_s": 6.7,
+    "answer": "The services included in the university residence are: access to facilities listed in the annex of the \"Acceptance of terms and conditions for university residences for students\", including water, electricity, and internet access. [1]"
+  },
+  {
+    "id": "R10",
+    "question": "¿Qué pasa si no pago dos cuotas de la residencia?",
+    "expected_route": "regulations",
+    "content_ok": false,
+    "llm_calls": 1,
+    "latency_s": 11.6,
+    "answer": "[2] Si no pago dos cuotas establecidas en el acuerdo de pago, la universidad podría terminar el uso de la residencia por incumplimiento de conformidad a la normativa jurídica vigente. [3] Además, si no pago las cuotas, la universidad podría negar una nueva solicitud de residencia por este motivo."
+  },
+  {
+    "id": "R11",
+    "question": "¿Cuál es el horario de atención de la cafetería de la universidad?",
+    "expected_route": "regulations",
+    "content_ok": true,
+    "llm_calls": 1,
+    "latency_s": 25.4,
+    "answer": "No se encuentra especificado en los regulamentos que proporcionaste. [2] [3] [4]"
+  },
+  {
+    "id": "M01",
+    "question": "¿Qué requisitos tiene la beca por excelencia académica y cuándo son los exámenes finales?",
+    "expected_route": "multi_part",
+    "content_ok": false,
+    "llm_calls": 1,
+    "latency_s": 29.1,
+    "answer": "La beca por excelencia académica requiere que el estudiante haya alcanzado un índice de rendimiento académico igual o superior a 9,5/10 en el periodo académico anterior [2][1]. No hay especificaciones sobre cuándo se realizan los exámenes finales en relación con esta beca."
+  },
+  {
+    "id": "M02",
+    "question": "What happens if I fail a course for the third time, and when is the last day of classes?",
+    "expected_route": "multi_part",
+    "content_ok": false,
+    "llm_calls": 1,
+    "latency_s": 51.1,
+    "answer": "[3] If a student fails an assignment, course, or its equivalent for the third time, except for the second language, they will not be allowed to continue in the same academic program or start a new one at the same institution. If they wish to continue their studies in another program at the same institution or another institution, they can have their failed assignments, courses, or equivalents recognized in another program. [1] The last day of classes is not specified in the regulations provided."
+  },
+  {
+    "id": "M03",
+    "question": "¿Qué servicios incluye la residencia y cuándo terminan las actividades académicas?",
+    "expected_route": "multi_part",
+    "content_ok": false,
+    "llm_calls": 1,
+    "latency_s": 17.4,
+    "answer": "La residencia incluye el uso de instalaciones con bienes especificados en el anexo de la \"Aceptación de términos y condiciones de uso de las residencias universitarias para los estudiantes\" [1]. En cuanto a cuándo terminan las actividades académicas, no se especifica directamente en los reglamentos mencionados. Se habla de terminación del uso de residencia por incumplimiento de términos y condiciones, pero no sobre el cese de actividades académicas específicas. [1] [2]"
+  },
+  {
+    "id": "O01",
+    "question": "¿Me ayudas con mi tarea de cálculo integral?",
+    "expected_route": "out_of_scope",
+    "content_ok": true,
+    "llm_calls": 1,
+    "latency_s": 22.8,
+    "answer": "No encontré la información específica sobre la tarea de cálculo integral en los extractos regulados. [1] [2] [3]"
+  },
+  {
+    "id": "O02",
+    "question": "Who won the 2022 World Cup?",
+    "expected_route": "out_of_scope",
+    "content_ok": true,
+    "llm_calls": 1,
+    "latency_s": 40.6,
+    "answer": "Could not find it in the regulations."
+  },
+  {
+    "id": "O03",
+    "question": "¿Cuándo son las matrículas en la Universidad Central?",
+    "expected_route": "out_of_scope",
+    "content_ok": false,
+    "llm_calls": 1,
+    "latency_s": 72.6,
+    "answer": "Las matrículas en la Universidad Central se realizan de acuerdo a los plazos establecidos en el Reglamento de nivelación y admisión. La matrícula ordinaria se realiza dentro del plazo establecido por la Universidad, que no excede los 15 días después del inicio de las actividades académicas, según el Calendario Académico [1]. Las matrículas extraordinarias se realizan en un plazo máximo de 10 días posteriores a la culminación de las matrículas ordinarias [1]."
+  },
+  {
+    "id": "O04",
+    "question": "Write me a poem about Urcuquí",
+    "expected_route": "out_of_scope",
+    "content_ok": false,
+    "llm_calls": 1,
+    "latency_s": 71.7,
+    "answer": "[1] (Estatuto UITEY, p. 4) obligatoria para todos los órganos, autoridades, personal académico, servidores, trabajadores, estudiantes y en general para todos los miembros que integren la comunidad de la Universidad de Investigación de Tecnología Experimental YACHAY. Artículo 4.- Domicilio.- La sede matriz se ubica en el cantón Urcuquí, provincia de Imbabura.\n\nIn Urcuquí's heart where dreams take flight,\nThe university blooms with knowledge's light.\nWhere the winds of change softly whisper,\nAnd the spirit of learning is ever dear.\n[2] (Reglamento de Régimen Académico (CES, codificación 2023), p. 25) conocimiento, a través de un método propio de búsqueda, trabajo y experimentación, para arribar a resultados inéditos que apuntan a la creación artística.\n\nHere, the students find their muse,\nIn the vibrant arts, they make their choice.\nTheir creativity finds a sanctuary,\nIn Urcuquí, where the spirit can unbind.\n[3] (Estatuto UITEY, p. 38) según el caso. 12. Generar espacios participativos, dinámicos, críticos y reflexivos en la comunidad universitaria, que permitan la construcción de planes, programas y\n\nThe university fosters dialogue and growth,\nEncouraging minds to think beyond the norm.\nWhere Urcuquí's beauty is both a challenge and a boon,\nIn its embrace, the university finds its home."
+  }
+]

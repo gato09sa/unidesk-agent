@@ -1,0 +1,459 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+
+% ---------------------------------------------------------------- look (same family as the crypto deck)
+\usetheme{Madrid}
+\useoutertheme[subsection=false]{miniframes}
+\definecolor{ydred}{RGB}{165,28,48}
+\definecolor{ydgray}{RGB}{90,90,90}
+\setbeamercolor{structure}{fg=ydred}
+\setbeamercolor{palette primary}{bg=ydred,fg=white}
+\setbeamercolor{palette secondary}{bg=ydred!80!black,fg=white}
+\setbeamercolor{palette tertiary}{bg=ydred!65!black,fg=white}
+\setbeamercolor{palette quaternary}{bg=ydgray!20,fg=black}
+\setbeamercolor{frametitle}{bg=ydred,fg=white}
+\setbeamercolor{title}{bg=ydred,fg=white}
+\setbeamercolor{section in head/foot}{bg=ydgray!12,fg=ydgray}
+\setbeamercolor{block title}{bg=ydred!85,fg=white}
+\setbeamercolor{block body}{bg=ydred!5}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{frametitle}{\nointerlineskip\begin{beamercolorbox}[wd=\paperwidth,ht=3ex,dp=1.2ex,leftskip=.8em]{frametitle}\usebeamerfont{frametitle}\insertframetitle\end{beamercolorbox}}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{%
+  \begin{beamercolorbox}[wd=.3\paperwidth,ht=2.4ex,dp=1ex,center]{palette tertiary}\insertshortauthor\end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.5\paperwidth,ht=2.4ex,dp=1ex,center]{palette secondary}\insertshorttitle\end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.2\paperwidth,ht=2.4ex,dp=1ex,right,rightskip=1em]{palette tertiary}\insertframenumber{} / \inserttotalframenumber\end{beamercolorbox}}}
+
+\newcommand{\bignum}[2]{{\color{ydred}\fontsize{30}{32}\selectfont\bfseries #1}\\[2pt]{\small #2}}
+\newcommand{\muted}[1]{{\color{ydgray}#1}}
+
+\title[UniDesk: a local help desk agent]{UniDesk: a Local Help Desk Agent for Yachay Tech}
+\subtitle{LangGraph + open models answering questions on regulations and the academic calendar}
+\author[Reinoso \& Chavez]{Jos\'e Reinoso \qquad Aldrin Chavez}
+\institute{School of Mathematical and Computational Sciences\\Yachay Tech University}
+\date{AI Agents $\cdot$ December 2026}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+\end{frame}
+
+% ================================================================= INTRODUCTION
+\section{Introduction}
+
+\begin{frame}{The problem: the answers exist, but they are hard to find}
+\begin{columns}[T]
+\begin{column}{.58\textwidth}
+\textbf{Every semester, the same questions:}
+\begin{itemize}
+\item When are the final exams? How many days are left?
+\item What happens if I fail a course a third time?
+\item What average do I need for the excellence scholarship?
+\end{itemize}
+\vspace{2mm}
+\textbf{Where the answers are:} 7 official PDFs and 3 calendars
+\begin{itemize}
+\item Statute 62 pp. $\cdot$ Scholarships 32 pp. $\cdot$ Residences 26 pp. $\cdot$ CES regulation 42 pp. \dots
+\item Mostly in Spanish; some students and teachers write in English
+\end{itemize}
+\vspace{2mm}
+\textbf{A general chatbot} does not know local rules, cannot count days and invents answers.
+\end{column}
+\begin{column}{.38\textwidth}
+\centering
+\bignum{211}{pages of regulations}\\[5mm]
+\bignum{58}{calendar events in 2026}\\[5mm]
+\muted{\small Goal: answer with sources,\\ or say ``I don't know'' and send\\ the student to the right office}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{What UniDesk does: four routes}
+\centering
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Route & Example question & How it is answered \\
+\midrule
+\textbf{calendar} & ``¿Cuándo son los exámenes finales?'' & tool \texttt{search\_calendar} $\to$ dates + days left \\
+\textbf{regulations} & ``What is a regular student?'' & RAG over 7 documents, cites [n] with page \\
+\textbf{multi\_part} & ``Scholarship requirements \emph{and} final exam dates?'' & split $\to$ 2 branches in parallel $\to$ join \\
+\textbf{out\_of\_scope} & ``Write me a poem about Urcuquí'' & fixed polite refusal, no LLM \\
+\bottomrule
+\end{tabular}
+
+\vspace{6mm}
+\begin{columns}[T]
+\begin{column}{.3\textwidth}\centering\bignum{100\%}{local: Ollama on a laptop,\\ 16 GB RAM, no GPU}\end{column}
+\begin{column}{.3\textwidth}\centering\bignum{3B}{Qwen2.5 (Q4) router\\ and generator}\end{column}
+\begin{column}{.3\textwidth}\centering\bignum{ES/EN}{answers in the language\\ of the question}\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= SYSTEM
+\section{System}
+
+\begin{frame}{Architecture: one LangGraph, ten nodes, shared state}
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize, x=1.6cm, y=1.15cm,
+  box/.style={draw, rounded corners=2pt, minimum height=5mm, inner sep=2pt, align=center},
+  llm/.style={box, fill=ydred!15},
+  fixed/.style={box, fill=gray!12},
+  term/.style={double, double distance=0.6pt},
+  arr/.style={-{Stealth[length=1.5mm]}, thin},
+  lbl/.style={font=\scriptsize, text=ydgray}
+]
+\node[fixed] (start) at (0.3,0) {START};
+\node[llm] (ctx) at (2.0,0) {contextualize};
+\node[llm] (router) at (4.4,0) {router\\[-2pt]\tiny few-shot $\to$ JSON};
+\node[fixed] (ret) at (1.8,-1.45) {retrieve};
+\node[box, fill=ydred!5] (chk) at (1.8,-2.4) {check\_retrieval\\[-2pt]\tiny sim. or LLM grader};
+\node[llm, term] (gen) at (1.8,-3.4) {generate};
+\node[llm] (rw) at (0.1,-1.45) {rewrite\\[-2pt]query};
+\node[llm, term] (cal) at (3.95,-1.45) {calendar\_tool\\[-2pt]\tiny search\_calendar()};
+\node[llm, term] (mp) at (5.85,-1.45) {multi\_part\\[-2pt]\tiny RunnableParallel};
+\node[fixed, term] (oos) at (7.6,-1.45) {out\_of\_scope};
+\node[fixed, term] (ho) at (3.95,-3.4) {handoff};
+\draw[arr] (start) -- (ctx);
+\draw[arr] (ctx) -- (router);
+\draw[thin] (router.south) -- (4.4,-0.7);
+\draw[thin] (1.8,-0.7) -- (7.6,-0.7);
+\draw[arr] (1.8,-0.7) -- node[lbl, left, pos=0.4] {regulations} (ret.north);
+\draw[arr] (3.95,-0.7) -- node[lbl, right, pos=0.4] {calendar} (cal.north);
+\draw[arr] (5.85,-0.7) -- node[lbl, right, pos=0.4] {multi\_part} (mp.north);
+\draw[arr] (7.6,-0.7) -- node[lbl, left, pos=0.4] {oos} (oos.north);
+\draw[arr] (ret) -- (chk);
+\draw[arr] (chk) -- node[lbl, right] {ok} (gen);
+\draw[arr] (chk.west) -| node[lbl, right, pos=0.75, align=left] {low,\\[-2pt]0 retries} (rw.south);
+\draw[arr] (rw.east) -- node[lbl, above] {loop} (ret.west);
+\draw[arr] (chk.east) -| node[lbl, above, pos=0.3] {low, 1 retry} ([xshift=-3mm]ho.north);
+\draw[arr, dashed] (cal.south) -- node[lbl, right, pos=0.55] {no results} (ho.north);
+\end{tikzpicture}
+
+\vspace{1mm}
+\muted{\footnotesize red = calls the LLM \quad gray = no LLM \quad double border = ends the turn}
+\end{frame}
+
+\begin{frame}{The check-and-retry loop (instructor feedback on R7)}
+\begin{columns}[T]
+\begin{column}{.5\textwidth}
+\textbf{check\_retrieval} decides if the excerpts are good enough:
+\begin{itemize}
+\item cosine similarity $\geq 0.50$ $\to$ accept (no LLM call)
+\item similarity $< 0.35$ $\to$ reject (no LLM call)
+\item in between $\to$ LLM grader returns JSON\\ \muted{\small \{relevant, confidence, missing\}}
+\end{itemize}
+\vspace{2mm}
+If it fails and no retry was used: \textbf{rewrite the query} in formal Spanish and \textbf{retrieve once more}. After one retry $\to$ \textbf{handoff} to the Academic Services office.
+\end{column}
+\begin{column}{.46\textwidth}
+\begin{block}{Real trace, case R02}
+\footnotesize
+\emph{``If I fail a course three times and move to another public university, do I keep free tuition?''}\\[2mm]
+\texttt{router[regulations]}\\
+\texttt{retrieve} $\to$ \texttt{check}: \textcolor{ydred}{\textbf{low}} (sim 0.45, grader no)\\
+\texttt{rewrite\_query} $\to$ \texttt{retrieve}\\
+\texttt{check}: \textbf{ok} (sim 0.60)\\
+\texttt{generate} $\to$ answer in English, Art.~74 CES
+\end{block}
+\centering
+\bignum{3}{cases saved by the loop (R01, R02, R07)}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{State, memory and the calendar tool}
+\begin{columns}[T]
+\begin{column}{.32\textwidth}
+\textbf{Typed state} (\texttt{TypedDict})
+\begin{itemize}\small
+\item \texttt{messages} (history)
+\item \texttt{question}, \texttt{standalone}
+\item \texttt{route}, \texttt{search\_query}
+\item \texttt{docs}, \texttt{best\_score}, \texttt{grade}
+\item \texttt{retries}, \texttt{tool\_result}
+\item \texttt{answer}, \texttt{sources}, \texttt{trace}
+\end{itemize}
+\end{column}
+\begin{column}{.32\textwidth}
+\textbf{Memory}
+\begin{itemize}\small
+\item \texttt{MemorySaver} keeps each conversation by \texttt{thread\_id}
+\item \texttt{contextualize} rewrites short follow-ups
+\item Chroma: 703 chunks of the 7 documents
+\end{itemize}
+\vspace{1mm}
+\footnotesize
+\muted{T1:} ¿Cuándo son los exámenes finales?\\
+\muted{T2:} ¿y los de recuperación?\\
+$\to$ \emph{¿Cuándo son los exámenes de recuperación?}\\
+$\to$ 15--16 Dec
+\end{column}
+\begin{column}{.32\textwidth}
+\textbf{Tool} \texttt{search\_calendar(keywords, period)}
+\begin{itemize}\small
+\item bound with \texttt{bind\_tools}
+\item searches the 2026 CSV
+\item computes the status from ``today''
+\end{itemize}
+\vspace{1mm}
+\footnotesize\ttfamily
+Final exams: 2026-12-07 to 2026-12-10 (in 6 days)
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Prompts, structured output and parameters per node}
+\begin{columns}[T]
+\begin{column}{.47\textwidth}
+\textbf{Prompts} (\texttt{src/prompts.py})
+\begin{itemize}
+\item \texttt{ChatPromptTemplate}s with system role, variables and output format
+\item Router: zero-shot, \textbf{few-shot (9 examples)}, chain-of-thought (4 steps)
+\item Pydantic JSON: route, retrieval grade, decomposition
+\item LCEL chains: \texttt{prompt | llm | parser}
+\end{itemize}
+\end{column}
+\begin{column}{.5\textwidth}
+\textbf{Parameters} (\texttt{src/config.py})\\[1mm]
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Preset & T / top-p / top-k & Nodes \\
+\midrule
+Deterministic & 0.1 / 0.9 / 20 & router, grader,\\ & & condense, tools \\
+Balanced & 0.6 / 0.9 / 40 & rewriter, generator \\
+Creative & 1.0 / 0.95 / 100 & only in E1 \\
+\bottomrule
+\end{tabular}\\[2mm]
+\muted{\footnotesize A label or JSON must not change between runs; the answer and the rewritten query need some variety.}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= METHOD
+\section{Method}
+
+\begin{frame}{Test set and metrics}
+\begin{columns}[T]
+\begin{column}{.55\textwidth}
+\textbf{25 cases + 2 conversations} (\texttt{eval/test\_cases.json})
+\begin{itemize}
+\item 7 calendar $\cdot$ 11 regulations $\cdot$ 3 multi-part $\cdot$ 4 out of scope
+\item 15 in Spanish, 10 in English
+\item Each case: expected route + keywords taken from the article (e.g. ``60\,\%'' for regular student, Art.~76)
+\item ``Today'' fixed to 2026-12-01 $\to$ reproducible day counts
+\end{itemize}
+\textbf{Success} = right route \textbf{and} the answer passes its keywords. Out of scope must be refused.
+\end{column}
+\begin{column}{.41\textwidth}
+\textbf{Experiments}
+\begin{itemize}
+\item \textbf{E1} router $\times$ 3 presets $\times$ 3 runs
+\item \textbf{E2} zero-shot / few-shot / CoT,\\ Qwen2.5 3B vs Gemma 3 1B
+\item \textbf{E3} agent vs simple chain\\ (retrieve $\to$ answer)
+\end{itemize}
+\textbf{We measure:} accuracy, consistency, LLM calls (callback), latency\\[2mm]
+\muted{\small Intel laptop CPU, 16 GB RAM, LangChain 1.5, LangGraph 1.2, Chroma, Ollama}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= RESULTS
+\section{Results}
+
+\begin{frame}{E1: a low temperature makes the router stable}
+\begin{columns}[c]
+\begin{column}{.6\textwidth}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Preset & Acc. & Per run & Consistent & JSON err. \\
+\midrule
+\textbf{Deterministic} & \textbf{96\,\%} & 96, 96, 96 & \textbf{100\,\%} & 0 \\
+Balanced & 95\,\% & 92, 96, 96 & 96\,\% & 0 \\
+Creative & 93\,\% & 92, 96, 92 & 96\,\% & 0 \\
+\bottomrule
+\end{tabular}\\[3mm]
+\begin{itemize}
+\item Same latency (2.8\,s) in the three presets
+\item With higher T, ``enrollment at Universidad Central'' jumps between \emph{out\_of\_scope} and \emph{multi\_part}
+\item M03 fails in every preset: it is a prompt problem, not a parameter problem
+\end{itemize}
+\end{column}
+\begin{column}{.36\textwidth}
+\centering
+\bignum{100\%}{same route in the 3 runs\\ with T = 0.1}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{E2: few-shot wins, and a 1B model is too weak as router}
+\begin{columns}[c]
+\begin{column}{.55\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, width=\textwidth, height=5.2cm,
+  bar width=12pt, ymin=0, ymax=108, ytick={0,25,50,75,100},
+  symbolic x coords={Zero-shot,Few-shot,CoT},
+  xtick=data, ylabel={Routing accuracy (\%)},
+  ylabel style={font=\scriptsize}, tick label style={font=\scriptsize},
+  nodes near coords, nodes near coords style={font=\scriptsize},
+  legend style={font=\scriptsize, at={(0.5,-0.18)}, anchor=north, legend columns=2, draw=none},
+  enlarge x limits=0.25, ymajorgrids, grid style={gray!20}
+]
+\addplot[fill=ydred, draw=ydred] coordinates {(Zero-shot,88) (Few-shot,96) (CoT,92)};
+\addplot[fill=gray!55, draw=gray] coordinates {(Zero-shot,68) (Few-shot,64) (CoT,60)};
+\legend{Qwen2.5 3B, Gemma 3 1B}
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{.42\textwidth}
+\begin{itemize}
+\item Qwen 3B: few-shot \textbf{96\,\%}; CoT 92\,\% and \textbf{2$\times$ slower} (9.3\,s vs 4.2\,s)
+\item Gemma 1B: 68 $\to$ 64 $\to$ 60\,\%: examples and steps do \textbf{not} help
+\item Gemma sends all multi-part questions to \emph{regulations} and answers questions it should refuse
+\end{itemize}
+\vspace{2mm}
+\muted{\small Confirms the feedback on the proposal: Gemma 3 1B falls short as router.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{E3: the graph agent against a simple RAG chain}
+\begin{columns}[c]
+\begin{column}{.62\textwidth}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Agent} & \multicolumn{2}{c}{Simple chain} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Route ($n$) & Success & Calls & Success & Calls \\
+\midrule
+Calendar (7) & \textbf{100\,\%} & 3.0 & 0\,\% & 1 \\
+Regulations (11) & 82\,\% & 2.5 & \textbf{91\,\%} & 1 \\
+Multi-part (3) & \textbf{67\,\%} & 4.7 & 0\,\% & 1 \\
+Out of scope (4) & \textbf{100\,\%} & 1.0 & 50\,\% & 1 \\
+\midrule
+\textbf{All (25)} & \textbf{88\,\%} & 2.7 & 48\,\% & 1 \\
+Mean latency & \multicolumn{2}{c}{43\,s} & \multicolumn{2}{c}{35\,s} \\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{.34\textwidth}
+\centering
+\bignum{88\%}{agent}\\[1mm]{\color{ydgray}\fontsize{20}{22}\selectfont\bfseries 48\%}\\{\small simple chain}\\[4mm]
+\begin{itemize}\small
+\item The chain cannot see dates and writes the poem
+\item Cost: 2.7 calls instead of 1
+\item Out of scope: 3.5\,s; multi-part: 83\,s
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Debugging evidence: five documented failures}
+\small
+\begin{tabular}{@{}p{3.1cm}p{4.6cm}p{5.2cm}@{}}
+\toprule
+Failure & Cause & Fix \\
+\midrule
+1. Memory overwrote new questions & condense LLM ran every turn and copied the last question & only for short follow-ups; 3 examples; ``do not translate'' \\
+2. Correct handoff, wrong data & fee regulation is postgraduate only & added the CES Academic Regime Regulation \\
+3. Grader rejected good excerpts & 3B judge too strict; 5/11 handoffs & hybrid check: similarity + grader \\
+4. Wrong language, invented rector & implicit language rule; LLM refusal & \texttt{\{language\}} variable; fixed refusal \\
+5. Evaluator too generous & out of scope always passed & require a refusal; rescored both systems \\
+\bottomrule
+\end{tabular}
+
+\vspace{3mm}
+\centering
+\bignum{70\% $\to$ 89\%}{success after fixes 1--4 (same test set), mean latency 64\,s $\to$ 47\,s}
+\end{frame}
+
+% ================================================================= CONCLUSIONS
+\section{Conclusions}
+
+\begin{frame}{Limitations and conclusions}
+\begin{columns}[T]
+\begin{column}{.48\textwidth}
+\textbf{Limitations}
+\begin{itemize}
+\item 25 cases written by us: 1 case = 4 points
+\item Keyword grading misses correct paraphrases (R10)
+\item M03 still routed as one question
+\item 43\,s per question on a CPU
+\item Calendar CSV must be updated each semester
+\end{itemize}
+\end{column}
+\begin{column}{.48\textwidth}
+\textbf{Conclusions}
+\begin{itemize}
+\item A 3B local model is useful if the graph gives it structure
+\item Router + tool explain most of the gain over a chain
+\item The loop turns weak searches into answers
+\item T = 0.1 + few-shot for routing; 1B is not enough
+\end{itemize}
+\textbf{Next:} human grading, real student questions, human-in-the-loop for the office
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+\centering
+\vspace{12mm}
+{\color{ydred}\Huge\bfseries Live demo}\\[5mm]
+{\large \texttt{streamlit run src/streamlit\_app.py}}\\[8mm]
+\muted{calendar $\cdot$ regulations with retry $\cdot$ multi-part $\cdot$ out of scope $\cdot$ follow-up}\\[12mm]
+{\Large Thank you \quad $\cdot$ \quad Questions?}\\[3mm]
+\muted{Jos\'e Reinoso \quad Aldrin Chavez}
+\end{frame}
+
+% ================================================================= BACKUP
+\appendix
+\begin{frame}{Backup: where each requirement is in the code}
+\footnotesize
+\begin{tabular}{@{}lp{11.5cm}@{}}
+\toprule
+R1 Templates & \texttt{src/prompts.py}: all \texttt{ChatPromptTemplate}s (system role, variables, output format) \\
+R2 Few-shot / CoT & \texttt{ROUTER\_FEW\_SHOT} (9 examples), \texttt{ROUTER\_COT} (4 steps) \\
+R3 Sequential & \texttt{build\_condense\_chain}: \texttt{prompt | llm | StrOutputParser | strip} \\
+R4 Parallel & \texttt{build\_parallel\_answer\_chain}: \texttt{RunnableParallel(answer\_a, answer\_b)} $\to$ synthesizer \\
+R5 Router & conditional edge after \texttt{router}, 4 routes \\
+R6 Memory & \texttt{MemorySaver} per \texttt{thread\_id} + \texttt{contextualize}; Chroma \\
+R7 LangGraph & \texttt{src/graph.py}: typed \texttt{AgentState}, 10 nodes, 3 conditional edges, rewrite $\to$ retrieve loop \\
+R8 Tool & \texttt{src/tools.py}: \texttt{search\_calendar} with \texttt{bind\_tools} \\
+R9 Structured & Pydantic \texttt{RouteDecision}, \texttt{RetrievalGrade}, \texttt{Decomposition} \\
+R10 Open LLM & Qwen2.5 3B, Gemma 3 1B, EmbeddingGemma via Ollama \\
+R11 Parameters & \texttt{src/config.py}: \texttt{PRESETS} + \texttt{NODE\_PARAMS} \\
+R12 Advanced & RAG over 7 documents with check-and-retry loop \\
+R13 UI & \texttt{src/streamlit\_app.py} (route, trace, latency and sources per answer) \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Backup: the three cases that still fail}
+\small
+\begin{tabular}{@{}lp{5.2cm}p{6.6cm}@{}}
+\toprule
+Case & Question & What happened \\
+\midrule
+M03 & ¿Qué servicios incluye la residencia y cuándo terminan las actividades académicas? & routed to \emph{regulations} in every run; the date part is lost. We did not add it as a few-shot example to avoid fitting the test set. \\
+R01 & ¿Qué pasa si repruebo una materia por tercera vez? & loop worked (0.48 $\to$ 0.57), right article, but the answer missed the consequence \\
+R10 & ¿Qué pasa si no pago dos cuotas de la residencia? & correct answer (``terminar el uso de la residencia''), but not our keywords: limit of keyword grading \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+\end{document}

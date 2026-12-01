@@ -1,0 +1,283 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ydred}{RGB}{165,28,48}
+\definecolor{ydgray}{RGB}{90,90,90}
+
+\begin{document}
+
+\title{UniDesk: A Local LangGraph Agent That Answers Student Questions on University Regulations and the Academic Calendar}
+
+\author{\IEEEauthorblockN{Jos\'e Reinoso and Aldrin Chavez}
+\IEEEauthorblockA{School of Mathematical and Computational Sciences\\
+Yachay Tech University, Urcuqu\'{\i}, Ecuador}}
+
+\maketitle
+
+\begin{abstract}
+Students at Yachay Tech ask the same questions every semester about dates, scholarships, enrollment and residences, and the answers are spread over long PDF documents. We built UniDesk, a help desk agent that runs on a laptop with open-weight models served by Ollama. A LangGraph router sends each question to one of four paths: a calendar tool, retrieval over seven official documents (211 pages), a parallel path for questions with two parts, or a fixed refusal. When the retrieved text looks weak, the agent rewrites the query and searches once more before it sends the student to the academic office. On a fixed set of 25 test cases, the agent solved 22 (88\,\%), while a plain retrieve-and-answer chain solved 12 (48\,\%); the price is 2.7 LLM calls per question instead of one. With a few-shot prompt, Qwen2.5 3B routed 96\,\% of the cases, while Gemma 3 1B stayed between 60\,\% and 68\,\% with every prompt, so a 1B model is too weak for this router. A low temperature gave the same route in all three runs for every case, and the retry loop recovered three questions that would otherwise have been handed off.
+\end{abstract}
+
+\begin{IEEEkeywords}
+LangGraph, retrieval-augmented generation, routing, small language models, student services, tool use
+\end{IEEEkeywords}
+
+\section{Introduction}
+Every semester, students ask the academic office and their tutors the same questions: when the final exams are, what happens after failing a course a third time, which average a scholarship requires, or what the residence fee covers. The answers exist, but they are split between the academic calendar and several regulations: the university statute alone has 62 pages, the scholarship regulation 32 and the residence regulation 26. Most of these documents are in Spanish, while part of the students and teachers write in English. A general chatbot does not solve the problem. It does not know the local rules, it cannot count the days left until a date, and it tends to invent an answer instead of saying that it does not know.
+
+We built UniDesk, an agent that answers these questions with the official documents and the 2026 calendar of Yachay Tech. We set four conditions. First, all inference runs locally with open-weight models on a laptop with 16\,GB of RAM and no GPU, so no paid API is used and no question leaves the machine. Second, every answer about a regulation cites the document and the page. Third, date questions are answered by a tool and not from the memory of the model. Fourth, when the agent does not find a reliable answer it says so and sends the student to the right office. Following the feedback on our proposal, the fourth condition is an explicit loop: if the retrieved text is weak, the agent rewrites the query and searches once more before the handoff.
+
+We answer three questions on a fixed test set:
+\begin{itemize}
+\item[\textbf{Q1:}] Which inference parameters make the router stable across repeated runs? (experiment E1)
+\item[\textbf{Q2:}] Which prompting strategy and which model size route the questions best? (E2)
+\item[\textbf{Q3:}] Does the graph agent answer more questions than a simple chain, and how many extra LLM calls and seconds does it cost? (E3)
+\end{itemize}
+
+The contributions of this work are: (i) a working agent for a real university, with a calendar tool, a retrieval path with a check-and-retry loop, a parallel path and conversation memory, all on a 3B model; (ii) the three experiments, including a comparison of Qwen2.5 3B and Gemma 3 1B as routers; and (iii) five documented failures with their traces, causes and fixes. The code, the test set and all results are in the project repository.
+
+\section{Related Work}
+Retrieval-augmented generation (RAG) gives a language model passages from an external corpus at inference time, so that answers rely on documents instead of only on the model weights~\cite{lewis2020rag}. Two prompting techniques are central to our router: few-shot prompting, where the prompt includes solved examples~\cite{brown2020fewshot}, and chain-of-thought prompting, where the model writes intermediate steps before the answer~\cite{wei2022cot}. Language models can also decide when to call external tools: ReAct interleaves reasoning and actions~\cite{yao2023react}, and Toolformer learns where to insert API calls~\cite{schick2023toolformer}. Our calendar path follows this idea with a single tool.
+
+Several works add a check on the retrieved text. Self-RAG trains a model to decide when to retrieve and to criticize its own output~\cite{asai2024selfrag}. Corrective RAG (CRAG) uses a small evaluator that gives a confidence to the retrieved documents and, when it is low, triggers another search~\cite{yan2024crag}. Ma \textit{et al.} rewrite the query before retrieval to close the gap between the question and the wording of the documents~\cite{ma2023rewrite}. Our check-and-retry loop is a light version of these ideas: we do not train any model, we combine a similarity threshold with an LLM grader, and we allow a single rewrite. Using an LLM as a judge works well with large models~\cite{zheng2023judge}, but our results show that a 3B judge is unreliable alone (Section~\ref{sec:failures}).
+
+University chatbots based on RAG have appeared recently. BARKPLUG~V.2 answers questions on campus resources at Mississippi State University~\cite{neupane2024barkplug}; Unipa-GPT helps students of the University of Palermo choose a degree~\cite{siragusa2024unipa}; and the Unimib Assistant answers the questions of students at the University of Milano-Bicocca~\cite{antico2024unimib}. These systems use large hosted models such as GPT-3.5 or GPT-4. UniDesk differs in three points: it runs only small local models, it combines retrieval with a calendar tool and a router, and it measures how the routing model and its parameters affect the result.
+
+\section{System Design}
+\subsection{Models and data}
+All models are served by Ollama. Qwen2.5 3B (Q4\_K\_M, 1.9\,GB)~\cite{qwen25} is the router and the generator; Gemma 3 1B (806\,MB)~\cite{gemma3} is used only as the small model in E2; EmbeddingGemma (308M parameters)~\cite{embeddinggemma} computes the embeddings. Following the feedback on our proposal, we did not use the 1B model as the router. The corpus has seven public documents downloaded from the university website: the statute, the regulations on scholarships, admission and leveling, residences, postgraduate fees and the curricular integration work, plus the national Academic Regime Regulation of the CES (2023)~\cite{ces2023}. We split the 211 pages into 703 chunks of 1000 characters with an overlap of 150 and store them in Chroma with cosine distance. The three 2026 calendars (first semester, intersemester and second semester) were transcribed by hand to a CSV file with 58 events.
+
+\subsection{Graph}\label{sec:graph}
+Fig.~\ref{fig:arch} shows the LangGraph~\cite{langgraph} workflow. The typed state holds the message history, the original and the standalone question, the route, the search query, the retrieved documents with their best similarity, the grade, the number of retries, the tool result, the answer, the sources and a trace of the visited nodes. The graph has ten nodes and three conditional edges:
+
+\begin{itemize}
+\item \texttt{contextualize}: if there is history and the message looks like a follow-up (five words or less, or it starts with ``and'' / ``y''), an LLM rewrites it as a standalone question.
+\item \texttt{router}: a few-shot prompt returns a Pydantic object with one of four routes and a short reason. The conditional edge after this node is the router.
+\item \texttt{retrieve} and \texttt{check\_retrieval}: the four most similar chunks are retrieved. A similarity of 0.50 or more is accepted without an LLM call, a value below 0.35 is rejected, and the cases in between go to an LLM grader that returns JSON with \texttt{relevant}, \texttt{confidence} and \texttt{missing}.
+\item \texttt{rewrite\_query}: if the check fails and no retry was used, the LLM writes a new search query in formal Spanish, using what the grader said was missing, and the graph goes back to \texttt{retrieve}. This is the loop. After one retry, a failed check goes to \texttt{handoff}.
+\item \texttt{generate}: answers in the language of the question, in two to five sentences, and cites the excerpts as [n].
+\item \texttt{calendar\_tool}: the model is bound to the tool \texttt{search\_calendar(keywords, period)}, which searches the CSV and returns each event with its dates and its status (``in 6 days'', ``ongoing'', ``finished 3 days ago''). A second prompt turns the result into an answer. If the tool finds nothing, the graph goes to \texttt{handoff}.
+\item \texttt{multi\_part}: a decomposer returns up to three sub-questions, each with its source. A \texttt{RunnableParallel} answers the first two in parallel (one with retrieval, one with the calendar tool), and a third prompt joins both answers.
+\item \texttt{out\_of\_scope} and \texttt{handoff}: fixed bilingual messages with no LLM call.
+\end{itemize}
+
+Memory has two parts. A \texttt{MemorySaver} checkpointer keeps the state of each conversation by its thread identifier, so a follow-up such as ``¿y los de recuperación?'' after a question on final exams is resolved by \texttt{contextualize}; Chroma is the long-term vector memory of the documents.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw, rounded corners=2pt, minimum height=5mm, inner sep=2pt, align=center},
+  llm/.style={box, fill=ydred!12},
+  fixed/.style={box, fill=gray!12},
+  term/.style={double, double distance=0.6pt},
+  arr/.style={-{Stealth[length=1.5mm]}, thin},
+  lbl/.style={font=\tiny, text=ydgray}
+]
+\node[fixed] (start) at (0.3,0) {START};
+\node[llm] (ctx) at (2.0,0) {contextualize};
+\node[llm] (router) at (4.4,0) {router\\[-2pt]\tiny few-shot $\to$ JSON};
+\node[fixed] (ret) at (1.8,-1.45) {retrieve};
+\node[box, fill=ydred!5] (chk) at (1.8,-2.4) {check\_retrieval\\[-2pt]\tiny sim. or LLM grader};
+\node[llm, term] (gen) at (1.8,-3.4) {generate};
+\node[llm] (rw) at (0.1,-1.45) {rewrite\\[-2pt]query};
+\node[llm, term] (cal) at (3.95,-1.45) {calendar\_tool\\[-2pt]\tiny search\_calendar()};
+\node[llm, term] (mp) at (5.85,-1.45) {multi\_part\\[-2pt]\tiny RunnableParallel};
+\node[fixed, term] (oos) at (7.6,-1.45) {out\_of\_scope};
+\node[fixed, term] (ho) at (3.95,-3.4) {handoff};
+\draw[arr] (start) -- (ctx);
+\draw[arr] (ctx) -- (router);
+\draw[thin] (router.south) -- (4.4,-0.7);
+\draw[thin] (1.8,-0.7) -- (7.6,-0.7);
+\draw[arr] (1.8,-0.7) -- node[lbl, left, pos=0.4] {regulations} (ret.north);
+\draw[arr] (3.95,-0.7) -- node[lbl, right, pos=0.4] {calendar} (cal.north);
+\draw[arr] (5.85,-0.7) -- node[lbl, right, pos=0.4] {multi\_part} (mp.north);
+\draw[arr] (7.6,-0.7) -- node[lbl, left, pos=0.4] {oos} (oos.north);
+\draw[arr] (ret) -- (chk);
+\draw[arr] (chk) -- node[lbl, right] {ok} (gen);
+\draw[arr] (chk.west) -| node[lbl, right, pos=0.75, align=left] {low,\\[-2pt]0 retries} (rw.south);
+\draw[arr] (rw.east) -- node[lbl, above] {loop} (ret.west);
+\draw[arr] (chk.east) -| node[lbl, above, pos=0.3] {low, 1 retry} ([xshift=-3mm]ho.north);
+\draw[arr, dashed] (cal.south) -- node[lbl, right, pos=0.55] {no results} (ho.north);
+\end{tikzpicture}
+\caption{LangGraph workflow of UniDesk. Red nodes call the LLM; gray nodes do not. Nodes with a double border end the turn (edge to END). Every node reads and writes the shared state.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Prompts, structured output and parameters}
+All prompts are \texttt{ChatPromptTemplate}s with a system role, input variables and a stated output format; they live in one file. The router has three versions for E2: zero-shot, few-shot with nine examples (two calendar, three regulations, two multi-part and two out of scope), and chain-of-thought with four explicit steps written in a \texttt{steps} field before the route. Four steps return validated JSON through Pydantic models: the route, the retrieval grade, the decomposition and the chain-of-thought route. Sequential chains follow the LCEL pattern \texttt{prompt | llm | parser}, for example the condense chain, which ends with a string parser and a cleaning step.
+
+Each node gets its own temperature, top-p and top-k from one configuration file (Table~\ref{tab:presets}). Nodes that must return a label, JSON or tool arguments use the deterministic preset, because the same input should give the same output. The query rewriter and the final answer use the balanced preset: the rewriter needs some variety to find other words than the first query, and the answer should read naturally while it stays tied to the context. The creative preset is only used in E1.
+
+\begin{table}[t]
+\caption{Inference presets and the nodes that use them}
+\label{tab:presets}
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+Preset & $T$ / top-p / top-k & Nodes \\
+\midrule
+Deterministic & 0.1 / 0.9 / 20 & router, condense, grader, \\
+ & & decomposer, tool caller \\
+Balanced & 0.6 / 0.9 / 40 & query rewriter, generator \\
+Creative & 1.0 / 0.95 / 100 & none (E1 only) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Experimental Setup}
+\textbf{Test set.} We wrote 25 single-turn cases that cover every route: 7 calendar, 11 regulations, 3 multi-part and 4 out of scope. Ten are in English and fifteen in Spanish. Each case has its expected route and a grading rule: groups of keywords that must appear in the answer (for example ``60'' for the definition of a regular student, taken from Art.~76 of the CES regulation), with the source article written next to it. One regulation question, the cafeteria hours, has no answer in the corpus; for it, either a handoff or the out-of-scope route is correct. For the out-of-scope cases the system must decline, so an answer that writes the requested poem fails. We added two conversations to test memory: a question on final exams followed by ``¿y los de recuperación?'', and a question on scholarships followed by a short follow-up. ``Today'' is fixed to 1 December 2026 so that the day counts are reproducible.
+
+\textbf{Metrics.} A case succeeds when the route is correct and the answer passes its keyword rule. A handoff never passes a case that expects content, even if the message contains a keyword such as ``no''. We also count the LLM calls with a LangChain callback and measure the wall-clock latency per question. The router experiments report accuracy, consistency (the share of cases that get the same route in all runs), invalid JSON outputs and latency.
+
+\textbf{Experiments.} E1 runs the few-shot router with Qwen2.5 3B under the three presets, three times each. E2 compares the zero-shot, few-shot and chain-of-thought routers with Qwen2.5 3B and Gemma 3 1B, all with the deterministic preset. E3 compares the full agent with a baseline: a single sequential chain that retrieves the four most similar chunks and answers with the same RAG prompt, without router, tool, loop or memory. Everything ran on an Intel laptop CPU with 16\,GB of RAM, with LangChain 1.5, LangGraph 1.2, Chroma 1.5 and Ollama.
+
+\section{Results}
+\subsection{E1: inference parameters}
+Table~\ref{tab:e1} shows that the three presets reach a similar mean accuracy, but only the deterministic preset gave the same route in all three runs for every case. With the balanced and creative presets, the question about enrollment at another university (O03) changed between \textit{out\_of\_scope} and \textit{multi\_part} from one run to the next. The only error that remained in all presets is M03, a two-part question that the router always sends to \textit{regulations}. No preset produced invalid JSON, and latency was the same, so a low temperature costs nothing for the router and removes the variation.
+
+\begin{table}[t]
+\caption{E1: few-shot router with Qwen2.5 3B, three runs per preset}
+\label{tab:e1}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Preset & Acc. (mean) & Acc. per run & Consistent & Lat. (s) \\
+\midrule
+Deterministic & \textbf{96\,\%} & 96, 96, 96 & \textbf{100\,\%} & 2.8 \\
+Balanced & 95\,\% & 92, 96, 96 & 96\,\% & 2.8 \\
+Creative & 93\,\% & 92, 96, 92 & 96\,\% & 2.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{E2: prompting strategies and model size}
+Fig.~\ref{fig:e2} and Table~\ref{tab:e2} show the router accuracy for each strategy and model. With Qwen2.5 3B, few-shot is the best option (96\,\%). Zero-shot loses three cases (88\,\%), and chain-of-thought loses two (92\,\%) while it takes more than twice as long, 9.3\,s against 4.2\,s, because the model writes its steps before the label. Gemma 3 1B never passed 68\,\%, and the examples and the steps did not help it: its accuracy went down from 68\,\% (zero-shot) to 64\,\% (few-shot) and 60\,\% (chain-of-thought). Its errors are systematic: all three multi-part questions went to \textit{regulations}, and the out-of-scope questions were sent to \textit{calendar} or \textit{regulations}, so the agent would answer questions it should decline. This confirms the comment we received on the proposal: a 1B model is too weak for our router, even though it is cheaper.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, width=\columnwidth, height=4.3cm,
+  bar width=9pt, ymin=0, ymax=108, ytick={0,25,50,75,100},
+  symbolic x coords={Zero-shot,Few-shot,CoT},
+  xtick=data, ylabel={Routing accuracy (\%)},
+  ylabel style={font=\scriptsize}, tick label style={font=\scriptsize},
+  nodes near coords, nodes near coords style={font=\tiny},
+  legend style={font=\scriptsize, at={(0.5,-0.22)}, anchor=north, legend columns=2, draw=none},
+  enlarge x limits=0.25, ymajorgrids, grid style={gray!20}
+]
+\addplot[fill=ydred, draw=ydred] coordinates {(Zero-shot,88) (Few-shot,96) (CoT,92)};
+\addplot[fill=gray!55, draw=gray] coordinates {(Zero-shot,68) (Few-shot,64) (CoT,60)};
+\legend{Qwen2.5 3B, Gemma 3 1B}
+\end{axis}
+\end{tikzpicture}
+\caption{E2: router accuracy on the 25 cases (deterministic preset).}
+\label{fig:e2}
+\end{figure}
+
+\begin{table}[t]
+\caption{E2: router per model and prompting strategy}
+\label{tab:e2}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llccl@{}}
+\toprule
+Model & Strategy & Acc. & Lat. (s) & Main confusions \\
+\midrule
+\multirow{3}{*}{Qwen2.5 3B} & Zero-shot & 88\,\% & 3.9 & multi$\to$reg., multi$\to$cal. \\
+ & Few-shot & \textbf{96\,\%} & 4.2 & multi$\to$reg. (M03) \\
+ & CoT & 92\,\% & 9.3 & multi$\to$cal., oos$\to$cal. \\
+\midrule
+\multirow{3}{*}{Gemma 3 1B} & Zero-shot & 68\,\% & 7.2 & multi$\to$reg. (3), oos (4) \\
+ & Few-shot & 64\,\% & 2.2 & multi$\to$reg. (3), oos (3) \\
+ & CoT & 60\,\% & 7.9 & multi$\to$reg. (3), oos (3) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{E3: graph agent against a simple chain}
+Table~\ref{tab:e3} compares the agent and the baseline on the same 25 cases. The agent solved 22 cases (88\,\%) and the baseline 12 (48\,\%). The difference comes from the routes the baseline cannot serve. It answered no calendar question, because the dates are not in the regulations: for the final exams it said that they follow the evaluation criteria of the Academic Regime Regulation. It answered no multi-part question completely. It also answered two of the four out-of-scope requests: it described enrollment at another university with the rules of Yachay Tech, and it wrote the requested poem mixed with excerpts of the statute. On regulation questions alone the baseline was slightly better (10 of 11 against 9 of 11), because it never hands off and always answers with the top four chunks.
+
+\begin{table}[t]
+\caption{E3: success rate, LLM calls and latency on the 25 single-turn cases}
+\label{tab:e3}
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{LangGraph agent} & \multicolumn{3}{c}{Baseline chain} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Route ($n$) & Succ. & Calls & Lat. (s) & Succ. & Calls & Lat. (s) \\
+\midrule
+Calendar (7) & 100\,\% & 3.0 & 21.6 & 0\,\% & 1 & 46.0 \\
+Regulations (11) & 82\,\% & 2.5 & 61.0 & 91\,\% & 1 & 21.9 \\
+Multi-part (3) & 67\,\% & 4.7 & 83.0 & 0\,\% & 1 & 32.5 \\
+Out of scope (4) & 100\,\% & 1.0 & 3.5 & 50\,\% & 1 & 51.9 \\
+\midrule
+\textbf{All (25)} & \textbf{88\,\%} & 2.7 & 43.4 & 48\,\% & 1 & 34.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The agent needs 2.7 LLM calls per question on average, against one, and its mean latency is 43\,s against 35\,s. The cost depends on the route: an out-of-scope question takes 3.5\,s, since only the router runs, while a multi-part question takes 83\,s with almost five calls. The mean latency of the regulation path (61\,s) is high on this CPU because the answer prompt carries four chunks of 1000 characters.
+
+The retry loop fired in three regulation cases (R01, R02 and R07). In all three, the first retrieval had a similarity between 0.45 and 0.48 and the grader rejected it; after the rewrite, the similarity rose to 0.57--0.60 and the agent answered. For R02, the English question on free tuition, the rewritten Spanish query found Art.~74 of the CES regulation. Without the loop, these three cases would have ended in a handoff. Both memory conversations passed: ``¿y los de recuperación?'' was rewritten as ``¿Cuándo son los exámenes de recuperación?'' and answered with 15--16 December.
+
+\section{Discussion}
+\subsection{Failure analysis}
+\label{sec:failures}
+We documented five failures with their input, trace, cause and fix; we summarize them here.
+
+\textit{Memory overwrote new questions.} In an early version, \texttt{contextualize} ran on every turn with history. The 3B model often copied the previous question, so ``¿Me ayudas con mi tarea de cálculo?'' was rewritten as the earlier question on scholarships and answered again. It also translated English questions to Spanish. We now call the condense step only for short or follow-up messages, and its prompt has three examples and a rule not to translate.
+
+\textit{A strict grader made the loop fire on good results.} With an LLM-only check, the grader rejected excerpts that contained the answer; for ``¿Qué es un estudiante regular?'' the first chunk literally said ``at least 60\,\% of the courses'', yet the trace ended in a handoff. Five of eleven regulation questions were handed off, and the agent solved 70\,\% of the cases. Similarity alone was not enough either: ``Who is the current rector?'' scored 0.53, above a relevant question at 0.45. The hybrid check (accept at 0.50 or more, reject below 0.35, ask the grader in between) and a softer grader prompt raised the success rate to 89\,\% on the same set and cut the mean latency from 64\,s to 51\,s.
+
+\textit{Data gap.} A question about losing free tuition was handed off even though the loop worked. The cause was the corpus: the Yachay Tech fee regulation covers only postgraduate programs. We added the national CES regulation, which covers this case.
+
+\textit{Language and refusals.} An English question got a Spanish answer, because the excerpts are in Spanish; the out-of-scope reply, written by the LLM, began ``The current rector of Yachay Tech is [name of the rector]''. We now pass the answer language as an explicit variable, and the refusal is a fixed message.
+
+\textit{Evaluator.} Our first scorer accepted any answer to an out-of-scope case, which gave the baseline 100\,\% on that route even when it wrote the poem. We now require a refusal; the saved answers were scored again with the same rule for both systems.
+
+\subsection{Remaining errors and limitations}
+Three cases still fail. M03 (``¿Qué servicios incluye la residencia y cuándo terminan las actividades académicas?'') goes to \textit{regulations} in every run, so the date part is lost; we did not add a few-shot example for it, because that would fit the prompt to the test set. R01 retrieved the right article but the answer missed the consequence the rule asks for, and R10 answered correctly but its wording did not match our keywords, which shows the limit of keyword grading. The test set is small and was written by the authors, so the percentages have wide margins: one case is 4 points. Latency on a CPU is long for a live chat; the same graph on a GPU or with a smaller generator would be faster. Finally, the calendar was transcribed by hand and must be updated each semester, and the corpus does not include unwritten practices of each office.
+
+\section{Conclusions and Future Work}
+UniDesk shows that a 3B open model on a laptop can serve as a useful first level of student help if the graph gives it structure. The router and the calendar tool explain most of the gain over a simple chain (88\,\% against 48\,\%), and the retry loop turns weak searches into answers instead of handoffs. For the router, a deterministic preset and a few-shot prompt gave the best and most stable results, while a 1B model was not reliable with any prompt. The main costs are 2.7 LLM calls per question and long latency on a CPU. As future work we plan to grade answers with human judges instead of keywords, to extend the test set with questions collected from real students, to load the calendar directly from the official PDF, and to add a human-in-the-loop step so that the academic office can correct answers.
+
+\begin{thebibliography}{99}
+\bibitem{lewis2020rag} P. Lewis \textit{et al.}, ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \textit{Proc. NeurIPS}, 2020, pp. 9459--9474.
+\bibitem{brown2020fewshot} T. Brown \textit{et al.}, ``Language models are few-shot learners,'' in \textit{Proc. NeurIPS}, 2020, pp. 1877--1901.
+\bibitem{wei2022cot} J. Wei \textit{et al.}, ``Chain-of-thought prompting elicits reasoning in large language models,'' in \textit{Proc. NeurIPS}, 2022.
+\bibitem{yao2023react} S. Yao \textit{et al.}, ``ReAct: Synergizing reasoning and acting in language models,'' in \textit{Proc. ICLR}, 2023.
+\bibitem{schick2023toolformer} T. Schick \textit{et al.}, ``Toolformer: Language models can teach themselves to use tools,'' in \textit{Proc. NeurIPS}, 2023.
+\bibitem{asai2024selfrag} A. Asai, Z. Wu, Y. Wang, A. Sil, and H. Hajishirzi, ``Self-RAG: Learning to retrieve, generate, and critique through self-reflection,'' in \textit{Proc. ICLR}, 2024.
+\bibitem{yan2024crag} S.-Q. Yan, J.-C. Gu, Y. Zhu, and Z.-H. Ling, ``Corrective retrieval augmented generation,'' arXiv:2401.15884, 2024.
+\bibitem{ma2023rewrite} X. Ma, Y. Gong, P. He, H. Zhao, and N. Duan, ``Query rewriting for retrieval-augmented large language models,'' in \textit{Proc. EMNLP}, 2023.
+\bibitem{zheng2023judge} L. Zheng \textit{et al.}, ``Judging LLM-as-a-judge with MT-Bench and Chatbot Arena,'' in \textit{Proc. NeurIPS Datasets and Benchmarks}, 2023.
+\bibitem{neupane2024barkplug} S. Neupane \textit{et al.}, ``From questions to insightful answers: Building an informed chatbot for university resources,'' arXiv:2405.08120, 2024.
+\bibitem{siragusa2024unipa} I. Siragusa and R. Pirrone, ``Unipa-GPT: Large language models for university-oriented QA in Italian,'' arXiv:2407.14246, 2024.
+\bibitem{antico2024unimib} C. Antico, S. Giordano, C. Koyuturk, and D. Ognibene, ``Unimib Assistant: Designing a student-friendly RAG-based chatbot for all their needs,'' arXiv:2411.19554, 2024.
+\bibitem{qwen25} Qwen Team, ``Qwen2.5 technical report,'' arXiv:2412.15115, 2024.
+\bibitem{gemma3} Gemma Team, ``Gemma 3 technical report,'' arXiv:2503.19786, 2025.
+\bibitem{embeddinggemma} EmbeddingGemma Team, Google DeepMind, ``EmbeddingGemma: Powerful and lightweight text representations,'' arXiv:2509.20354, 2025.
+\bibitem{ces2023} Consejo de Educación Superior (CES), ``Reglamento de Régimen Académico (codificación 2023),'' Quito, Ecuador, 2023.
+\bibitem{langgraph} LangChain, ``LangGraph documentation,'' 2026. [Online]. Available: \url{https://langchain-ai.github.io/langgraph/}
+\end{thebibliography}
+
+
+\end{document}

@@ -1,0 +1,59 @@
+period,event_es,event_en,start,end
+2026SEM01,Apertura de ficha socioeconómica,Socioeconomic form opens,2025-12-15,2025-12-15
+2026SEM01,Completar ficha socioeconómica,Complete socioeconomic form,2025-12-16,2025-12-21
+2026SEM01,Validar fichas socioeconómicas,Socioeconomic form validation,2025-12-22,2025-12-29
+2026SEM01,Inicio del período 2026SEM01,Start of period 2026SEM01,2026-01-01,2026-01-01
+2026SEM01,Matrículas ordinarias,Ordinary enrollment registration,2026-01-16,2026-01-25
+2026SEM01,Inicio de actividades académicas,Start of classes academic activities,2026-01-26,2026-01-26
+2026SEM01,Matrículas extraordinarias,Extraordinary late enrollment registration,2026-01-26,2026-01-29
+2026SEM01,Matrículas especiales,Special enrollment registration,2026-01-30,2026-01-30
+2026SEM01,Feriado: Cantonización de San Miguel de Urcuquí,Holiday Urcuqui canton day,2026-02-09,2026-02-09
+2026SEM01,Feriado: Carnaval,Holiday Carnival,2026-02-16,2026-02-17
+2026SEM01,Evaluación parcial,Midterm exams partial evaluation,2026-03-16,2026-03-24
+2026SEM01,Entrega de calificaciones del primer parcial,Midterm grades submission,2026-03-25,2026-04-01
+2026SEM01,Feriado: Viernes Santo,Holiday Good Friday,2026-04-03,2026-04-03
+2026SEM01,Proceso de heteroevaluación docente,Teacher evaluation by students,2026-04-20,2026-04-30
+2026SEM01,Feriado: Día del Trabajo,Holiday Labor Day,2026-05-01,2026-05-01
+2026SEM01,Último día de clases,Last day of classes,2026-05-15,2026-05-15
+2026SEM01,Examen de inglés,English exam,2026-05-18,2026-05-18
+2026SEM01,Exámenes finales,Final exams,2026-05-19,2026-05-22
+2026SEM01,Feriado: Batalla de Pichincha,Holiday Battle of Pichincha,2026-05-25,2026-05-25
+2026SEM01,Entrega de calificaciones finales,Final grades submission,2026-05-26,2026-05-27
+2026SEM01,Exámenes de recuperación,Make-up recovery exams,2026-05-28,2026-05-29
+2026SEM01,Entrega de calificaciones de exámenes de recuperación,Make-up exam grades submission,2026-06-01,2026-06-02
+2026SEM01,Fin de semestre,End of semester,2026-06-02,2026-06-02
+2026SEM01,Fin de período 2026SEM01,End of period 2026SEM01,2026-06-30,2026-06-30
+INTERSEMESTRAL,Planificación académica,Academic planning intersemester,2026-06-08,2026-06-10
+INTERSEMESTRAL,Matrículas ordinarias intersemestral,Ordinary enrollment intersemester summer,2026-06-11,2026-06-11
+INTERSEMESTRAL,Matrículas extraordinarias intersemestral,Extraordinary enrollment intersemester summer,2026-06-12,2026-06-12
+INTERSEMESTRAL,Inicio de actividades académicas intersemestral,Start of classes intersemester summer,2026-06-15,2026-06-15
+INTERSEMESTRAL,Feriado: Provincialización de Imbabura,Holiday Imbabura province day,2026-06-26,2026-06-26
+INTERSEMESTRAL,Último día de clases intersemestral,Last day of classes intersemester summer,2026-07-29,2026-07-29
+INTERSEMESTRAL,Exámenes finales intersemestral,Final exams intersemester summer,2026-07-30,2026-07-30
+INTERSEMESTRAL,Entrega de calificaciones finales intersemestral,Final grades intersemester summer,2026-07-31,2026-07-31
+INTERSEMESTRAL,Fin de período intersemestral,End of intersemester summer period,2026-07-31,2026-07-31
+2026SEM02,Apertura de ficha socioeconómica,Socioeconomic form opens,2026-06-22,2026-06-22
+2026SEM02,Completar ficha socioeconómica,Complete socioeconomic form,2026-06-23,2026-07-03
+2026SEM02,Inicio del período 2026SEM02,Start of period 2026SEM02,2026-07-01,2026-07-01
+2026SEM02,Validar fichas socioeconómicas,Socioeconomic form validation,2026-07-06,2026-07-10
+2026SEM02,Matrículas ordinarias,Ordinary enrollment registration,2026-07-31,2026-08-10
+2026SEM02,Feriado: Primer Grito de Independencia,Holiday First Cry of Independence,2026-08-10,2026-08-10
+2026SEM02,Matrículas extraordinarias,Extraordinary late enrollment registration,2026-08-11,2026-08-14
+2026SEM02,Inicio de actividades académicas,Start of classes academic activities,2026-08-13,2026-08-13
+2026SEM02,Matrículas especiales,Special enrollment registration,2026-08-17,2026-08-17
+2026SEM02,Evaluación parcial,Midterm exams partial evaluation,2026-09-30,2026-10-08
+2026SEM02,Feriado: Independencia de Guayaquil,Holiday Guayaquil independence,2026-10-09,2026-10-09
+2026SEM02,Entrega de calificaciones del primer parcial,Midterm grades submission,2026-10-12,2026-10-19
+2026SEM02,Yachay Open Science Week 2026 (clases normales excepto el 21 y 23 de octubre),Yachay Open Science Week (classes suspended only on Oct 21 and 23),2026-10-19,2026-10-23
+2026SEM02,Suspensión de clases por Yachay Open Science Week,No classes Open Science Week,2026-10-21,2026-10-21
+2026SEM02,Suspensión de clases por Yachay Open Science Week,No classes Open Science Week,2026-10-23,2026-10-23
+2026SEM02,Feriados: Día de los Difuntos / Independencia de Cuenca,Holidays Day of the Dead Cuenca independence,2026-11-02,2026-11-03
+2026SEM02,Proceso de heteroevaluación docente,Teacher evaluation by students,2026-11-09,2026-11-20
+2026SEM02,Último día de clases,Last day of classes,2026-12-03,2026-12-03
+2026SEM02,Examen de inglés,English exam,2026-12-04,2026-12-04
+2026SEM02,Exámenes finales,Final exams,2026-12-07,2026-12-10
+2026SEM02,Entrega de calificaciones finales,Final grades submission,2026-12-11,2026-12-14
+2026SEM02,Exámenes de recuperación,Make-up recovery exams,2026-12-15,2026-12-16
+2026SEM02,Entrega de calificaciones de exámenes de recuperación,Make-up exam grades submission,2026-12-17,2026-12-18
+2026SEM02,Fin de actividades académicas,End of academic activities,2026-12-18,2026-12-18
+2026SEM02,Fin de período 2026SEM02,End of period 2026SEM02,2026-12-31,2026-12-31

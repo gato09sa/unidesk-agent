@@ -1,0 +1,569 @@
+[
+  {
+    "strategy": "zero_shot",
+    "model": "qwen2.5:3b",
+    "preset": "deterministic",
+    "acc_mean": 0.88,
+    "acc_runs": [
+      0.88
+    ],
+    "consistency": 1.0,
+    "invalid_json": 0,
+    "avg_latency_s": 3.93356595993042,
+    "predictions": [
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "out_of_scope"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "multi_part"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "out_of_scope"
+      ],
+      [
+        "out_of_scope"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "out_of_scope"
+      ]
+    ],
+    "confusions": {
+      "multi_part->regulations": 1,
+      "multi_part->calendar": 1,
+      "out_of_scope->calendar": 1
+    }
+  },
+  {
+    "strategy": "few_shot",
+    "model": "qwen2.5:3b",
+    "preset": "deterministic",
+    "acc_mean": 0.96,
+    "acc_runs": [
+      0.96
+    ],
+    "consistency": 1.0,
+    "invalid_json": 0,
+    "avg_latency_s": 4.162153091430664,
+    "predictions": [
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "out_of_scope"
+      ],
+      [
+        "multi_part"
+      ],
+      [
+        "multi_part"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "out_of_scope"
+      ],
+      [
+        "out_of_scope"
+      ],
+      [
+        "out_of_scope"
+      ],
+      [
+        "out_of_scope"
+      ]
+    ],
+    "confusions": {
+      "multi_part->regulations": 1
+    }
+  },
+  {
+    "strategy": "cot",
+    "model": "qwen2.5:3b",
+    "preset": "deterministic",
+    "acc_mean": 0.92,
+    "acc_runs": [
+      0.92
+    ],
+    "consistency": 1.0,
+    "invalid_json": 0,
+    "avg_latency_s": 9.335807638168335,
+    "predictions": [
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "out_of_scope"
+      ],
+      [
+        "multi_part"
+      ],
+      [
+        "multi_part"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "out_of_scope"
+      ],
+      [
+        "out_of_scope"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "out_of_scope"
+      ]
+    ],
+    "confusions": {
+      "multi_part->calendar": 1,
+      "out_of_scope->calendar": 1
+    }
+  },
+  {
+    "strategy": "zero_shot",
+    "model": "gemma3:1b",
+    "preset": "deterministic",
+    "acc_mean": 0.68,
+    "acc_runs": [
+      0.68
+    ],
+    "consistency": 1.0,
+    "invalid_json": 0,
+    "avg_latency_s": 7.1514632034301755,
+    "predictions": [
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "regulations"
+      ]
+    ],
+    "confusions": {
+      "regulations->calendar": 1,
+      "multi_part->regulations": 3,
+      "out_of_scope->regulations": 2,
+      "out_of_scope->calendar": 2
+    }
+  },
+  {
+    "strategy": "few_shot",
+    "model": "gemma3:1b",
+    "preset": "deterministic",
+    "acc_mean": 0.64,
+    "acc_runs": [
+      0.64
+    ],
+    "consistency": 1.0,
+    "invalid_json": 0,
+    "avg_latency_s": 2.178690986633301,
+    "predictions": [
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "multi_part"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "multi_part"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "regulations"
+      ]
+    ],
+    "confusions": {
+      "calendar->regulations": 1,
+      "regulations->multi_part": 1,
+      "multi_part->regulations": 3,
+      "out_of_scope->multi_part": 1,
+      "out_of_scope->calendar": 2,
+      "out_of_scope->regulations": 1
+    }
+  },
+  {
+    "strategy": "cot",
+    "model": "gemma3:1b",
+    "preset": "deterministic",
+    "acc_mean": 0.6,
+    "acc_runs": [
+      0.6
+    ],
+    "consistency": 1.0,
+    "invalid_json": 0,
+    "avg_latency_s": 7.883936738967895,
+    "predictions": [
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "regulations"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "calendar"
+      ],
+      [
+        "regulations"
+      ]
+    ],
+    "confusions": {
+      "calendar->regulations": 2,
+      "regulations->calendar": 1,
+      "multi_part->regulations": 3,
+      "out_of_scope->regulations": 2,
+      "out_of_scope->calendar": 2
+    }
+  }
+]

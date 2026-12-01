@@ -63,6 +63,7 @@ src/tools.py    calendar tool
 src/graph.py    LangGraph state, nodes, edges
 src/ingest.py   PDF -> chunks -> Chroma
 src/app.py      CLI;  src/streamlit_app.py  web UI
+notebooks/      01_first_review.ipynb: R1–R4 and R8 working in isolation (first review)
 eval/           test cases and experiments E1–E3 (results in eval/results/, failures in eval/FAILURES.md)
 report/         IEEE paper (main.tex, main.pdf) and slides (report/slides/)
 ```

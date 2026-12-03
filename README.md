@@ -19,6 +19,11 @@ python -m src.app                                            # 4. chat in the te
 
 Set `UNIDESK_TODAY=2026-12-01` to fix "today" for reproducible calendar answers.
 
+## Demo video
+
+[`video/demo.mp4`](video/demo.mp4) (3:09): calendar route with the tool, conversation memory follow-up,
+regulations route with the rewrite-and-retry loop, out-of-scope refusal and a multi-part question, plus the E3 results.
+
 ## Notebook
 
 **[`notebooks/01_first_review.ipynb`](notebooks/01_first_review.ipynb)**: project first review (Day 01 milestone:

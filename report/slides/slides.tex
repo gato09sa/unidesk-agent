@@ -363,25 +363,6 @@ Mean latency & \multicolumn{2}{c}{43\,s} & \multicolumn{2}{c}{35\,s} \\
 \end{columns}
 \end{frame}
 
-\begin{frame}{Debugging evidence: five documented failures}
-\small
-\begin{tabular}{@{}p{3.1cm}p{4.6cm}p{5.2cm}@{}}
-\toprule
-Failure & Cause & Fix \\
-\midrule
-1. Memory overwrote new questions & condense LLM ran every turn and copied the last question & only for short follow-ups; 3 examples; ``do not translate'' \\
-2. Correct handoff, wrong data & fee regulation is postgraduate only & added the CES Academic Regime Regulation \\
-3. Grader rejected good excerpts & 3B judge too strict; 5/11 handoffs & hybrid check: similarity + grader \\
-4. Wrong language, invented rector & implicit language rule; LLM refusal & \texttt{\{language\}} variable; fixed refusal \\
-5. Evaluator too generous & out of scope always passed & require a refusal; rescored both systems \\
-\bottomrule
-\end{tabular}
-
-\vspace{3mm}
-\centering
-\bignum{70\% $\to$ 89\%}{success after fixes 1--4 (same test set), mean latency 64\,s $\to$ 47\,s}
-\end{frame}
-
 % ================================================================= CONCLUSIONS
 \section{Conclusions}
 
